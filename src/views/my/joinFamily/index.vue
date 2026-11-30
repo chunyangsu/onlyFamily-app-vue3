@@ -5,7 +5,7 @@
       <SuImage name="invitation-join-logo.webp" />
     </view>
     <view v-if="loading">正在获取邀请信息...</view>
-    <view v-else-if="errorMsg">{{ errorMsg }}</view>
+    <view v-else-if="errorMsg" class="err-msg">{{ errorMsg }}</view>
     <!-- 邀请信息 -->
     <view v-if="formData.familyId > 0" class="main">
       <view class="family-avatar">
@@ -23,9 +23,9 @@
         </view>
       </view>
     </view>
+    <view v-if="joinErrorMsg" class="err-msg">{{ joinErrorMsg }}</view>
     <!-- 加入按钮 -->
     <view class="btn-area">
-      <view v-if="joinErrorMsg">{{ joinErrorMsg }}</view>
       <button class="join-btn" :loading="joining" :disabled="loading || joining || invitationUnavailable || !formData.familyId" @click="joinFamily">
         {{ joinedFamily ? '进入家庭' : formData.isMember ? '已是成员，进入家庭' : '确认加入' }}
       </button>
@@ -132,7 +132,7 @@ const joinFamily = async () => {
       removeFamilyInvitation()
       profileLoaded = await userStore.applyJoinedFamily(joinedFamily.value)
     } catch (error) {
-      // 请求层已跳转登录，此处不能再提示同步失败或继续跳首页。
+      // 请求层已跳转登录，此处不能再提示同步失败或继续跳首页
       if ((error as { statusCode?: number })?.statusCode === 401) return
       joinErrorMsg.value = '已加入家庭，本地信息同步失败，请点击重试'
       uni.showToast({ title: joinErrorMsg.value, icon: 'none' })
@@ -235,6 +235,12 @@ onLoad(async (options) => {
       font-weight: bold;
       padding: 0rpx 100rpx;
     }
+  }
+  .err-msg {
+    color: $textLight;
+    font-size: 36rpx;
+    text-align: center;
+    margin-top: 24rpx;
   }
 }
 </style>

@@ -11,10 +11,6 @@
       </view>
       <view class="title">家在一起，生活更美好</view>
       <view class="btn-area" @click="handleLogin">
-        <!-- <view class="btn-icon">
-          <SuImage name="login-phone.png"></SuImage>
-        </view> -->
-        <!-- <view class="btn-text">手机号一键登录</view> -->
         <view class="btn-text">{{ loggingIn ? '登录中...' : '微信一键登录' }}</view>
       </view>
       <view class="agree">
@@ -32,9 +28,10 @@
 <script setup lang="ts">
 // 全局属性
 import { useUserStore } from '@/stores/useUserStore'
-import { redirectAfterLogin } from '@/utils/loginRedirect'
 // api
 // ts
+// utils
+import { redirectAfterLogin } from '@/utils/loginRedirect'
 
 const userStore = useUserStore()
 
