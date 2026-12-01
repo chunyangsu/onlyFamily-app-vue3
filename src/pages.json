@@ -76,6 +76,12 @@
       }
     },
     {
+      "path": "views/my/createFamily/index",
+      "style": {
+        "navigationBarTitleText": "创建家庭"
+      }
+    },
+    {
       "path": "views/my/joinFamily/index",
       "style": {
         "navigationBarTitleText": "加入我们"

@@ -13,7 +13,7 @@
                     <SuImage :src="userStore.familyInfo.avatarUrl" />
                   </view>
                   <view v-else class="w-100% h-100%">
-                    <SuImage name="family-home.webp" />
+                    <SuImage name="family-logo.webp" />
                   </view>
                 </view>
               </view>

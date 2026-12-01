@@ -23,7 +23,7 @@ import { getFileMimeType, getUploadErrorMessage, uploadAttachment } from '@/util
 
 interface Props {
   modelValue: number[]
-  module: 'user' | 'food'
+  module: 'user' | 'family' | 'food'
   moduleType: 'avatar' | 'dish'
   accept?: 'image'
 }

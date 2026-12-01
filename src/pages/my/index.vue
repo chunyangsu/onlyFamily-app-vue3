@@ -27,7 +27,7 @@
             <view class="f-header">
               <view class="f-icon">
                 <SuImage v-if="userStore.familyInfo.avatarId > 0" :src="userStore.familyInfo.avatarUrl" />
-                <SuImage v-else name="family-home.webp" />
+                <SuImage v-else name="family-logo.webp" />
               </view>
               <view class="f-content">
                 <view class="f-name">{{ userStore.familyInfo.name }}</view>
@@ -55,7 +55,7 @@
                 </view>
                 <view class="nav-name">{{ isCreatingInvitation ? '创建中...' : '邀请成员' }}</view>
               </view>
-              <view class="nav-item" @click="createFamily">
+              <view class="nav-item" @click="goToCreateFamily">
                 <view class="nav-icon">
                   <SuImage name="family-create.webp" />
                 </view>
@@ -254,6 +254,13 @@ const goToFamilyManage = () => {
   })
 }
 
+// 跳转"创建家庭"页面
+const goToCreateFamily = () => {
+  uni.navigateTo({
+    url: '/views/my/createFamily/index'
+  })
+}
+
 /**
  * 邀请成员：防重复请求 → 创建邀请码 → 校验响应 → 展示分享弹窗。
  * 不在异步请求后主动拉起微信分享，由原生按钮触发 onShareAppMessage。
@@ -319,15 +326,6 @@ onUnload(() => {
   invitationRequestVersion++
   clearTimeout(invitationExpiryTimer)
 })
-
-// 新建家庭
-const createFamily = () => {
-  // const params: FamilyForm = {
-  //   name: '苏春阳的家庭',
-  //   introduction: '昵称是狗窝'
-  // }
-  // createFamilyApi(params).then((response) => { })
-}
 
 onShow(async () => {
   refreshInvitationExpiry()

@@ -4,7 +4,7 @@ import { loginApi } from '@/api/modules/user'
 import { getFamilyDetailApi, getFamilyMemberListApi } from '@/api/modules/family'
 // ts
 import type { LoginRequest, UserInfo, UserAvatarResponse, UserNicknameResponse } from '@/api/modules/user/types'
-import type { FamilyAvatarResponse, JoinFamilyResponse } from '@/api/modules/family/types'
+import type { CreateFamilyResponse, FamilyAvatarResponse, JoinFamilyResponse } from '@/api/modules/family/types'
 // utils
 import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, getFamilyInfo, setFamilyInfo, removeFamilyInfo, removeFamilyInvitation } from '@/utils/user'
 
@@ -101,11 +101,13 @@ export const useUserStore = defineStore('user', () => {
 
   // 加入已成功：先同步家庭 ID 和缓存，再读取该家庭的成员资料
   const applyJoinedFamily = async (data: JoinFamilyResponse): Promise<boolean> => {
-    familyDetailRequestVersion++
+    const requestVersion = ++familyDetailRequestVersion
+    const requestToken = token.value
     const sameFamily = userInfo.value.familyId === data.id
-    const nextUserInfo = {
+    const nextUserInfo: UserInfo = {
       ...userInfo.value,
       familyId: data.id,
+      role: data.role,
       // 跨家庭时不能沿用旧家庭的昵称、头像。
       ...(!sameFamily ? { nickname: '', avatarId: 0, avatarUrl: '', expiresTime: null } : {})
     }
@@ -116,6 +118,7 @@ export const useUserStore = defineStore('user', () => {
     familyInfo.value = nextFamilyInfo
     try {
       const members = await getFamilyMemberListApi(data.id)
+      if (requestVersion !== familyDetailRequestVersion || token.value !== requestToken || userInfo.value.id !== nextUserInfo.id || userInfo.value.familyId !== data.id) return false
       const member = members.find((item) => item.id === nextUserInfo.id)
       if (!member) return false
       const nextMemberInfo = { ...nextUserInfo, nickname: member.nickname, avatarId: member.avatarId, avatarUrl: member.avatarUrl, expiresTime: member.expiresTime }
@@ -128,6 +131,11 @@ export const useUserStore = defineStore('user', () => {
       // 成员资料加载失败不回滚已成功的家庭切换，也不误报加入失败。
       return false
     }
+  }
+
+  // 创建成功后立即切换当前家庭；昵称和头像以新家庭的成员记录为准
+  const applyCreatedFamily = (data: CreateFamilyResponse): Promise<boolean> => {
+    return applyJoinedFamily({ ...data, memberNum: 1, role: 'admin', alreadyMember: false })
   }
 
   // 绑定成功后同步头像，保留其他用户信息
@@ -226,5 +234,5 @@ export const useUserStore = defineStore('user', () => {
     // }
   }
 
-  return { token, userInfo, familyInfo, login, logout, initUserStore, applyJoinedFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
+  return { token, userInfo, familyInfo, login, logout, initUserStore, applyJoinedFamily, applyCreatedFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
 })

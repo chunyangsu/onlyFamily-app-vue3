@@ -18,7 +18,7 @@
       </view>
       <view class="family-logo">
         <SuImage v-if="userStore.familyInfo.avatarId > 0" :src="userStore.familyInfo.avatarUrl" />
-        <SuImage v-else name="family-home.webp" />
+        <SuImage v-else name="family-logo.webp" />
       </view>
     </view>
     <!-- 今日菜单-模块 -->

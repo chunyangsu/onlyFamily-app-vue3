@@ -1,7 +1,17 @@
-// 家庭表单
-export interface FamilyForm {
+/**
+ * 新建家庭
+ */
+export interface CreateFamilyRequest {
   name: string // 名称
   introduction: string // 介绍
+}
+export interface CreateFamilyResponse {
+  id: number
+  name: string // 名称
+  // 创建时使用默认头像，后续单独上传更新。
+  avatarId: number
+  avatarUrl: string
+  expiresTime: number | null
 }
 
 // 家庭详情

@@ -10,7 +10,7 @@
     <view v-if="formData.familyId > 0" class="main">
       <view class="family-avatar">
         <SuImage v-if="formData.familyAvatarId > 0" :src="formData.familyAvatarUrl" />
-        <SuImage v-else name="family-home.webp" />
+        <SuImage v-else name="family-logo.webp" />
       </view>
       <view class="divider" />
       <view class="invitation-info">
