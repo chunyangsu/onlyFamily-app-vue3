@@ -227,7 +227,7 @@ onPullDownRefresh(async () => {
       line-height: 246rpx;
       text-align: center;
       margin-top: 24rpx;
-      border-radius: 24rpx;
+      border-radius: 50%;
       overflow: hidden;
     }
   }

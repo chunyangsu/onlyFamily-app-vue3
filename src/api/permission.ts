@@ -4,7 +4,7 @@ import { removeToken, removeUserInfo } from '@/utils/user'
 const loginWhitelist = new Set(['/api/user/login'])
 
 // 家庭接口白名单：需要token，但不需要家庭id
-const familyWhitelist = new Set(['/api/family/create', '/api/family/invitation/getDetail', '/api/family/invitation/join'])
+const familyWhitelist = new Set(['/api/family/getList', '/api/family/create', '/api/family/invitation/getDetail', '/api/family/invitation/join'])
 
 interface RequestUserInfo {
   id?: number

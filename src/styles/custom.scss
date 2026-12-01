@@ -11,6 +11,13 @@
   content: '';
 }
 
+// 单行文本溢出展示
+.text-overflow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // 容器
 .su-container {
   // display: flex;

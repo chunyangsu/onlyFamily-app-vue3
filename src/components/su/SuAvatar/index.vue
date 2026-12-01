@@ -25,6 +25,7 @@ import type { UserAvatarResponse } from '@/api/modules/user/types'
 
 // props属性
 interface Props {
+  module?: 'user' | 'family' // 所属业务模块
   id?: number // 头像id
   src?: string // 头像url地址
   expiresTime?: number | null // url地址过期时间
@@ -35,6 +36,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  module: 'user',
   id: 0,
   src: '',
   expiresTime: null,

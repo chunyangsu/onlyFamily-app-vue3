@@ -19,7 +19,7 @@ export const redirectAfterLogin = (): Promise<boolean> => {
   const validCode = typeof code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(code)
   if (code && !validCode) removeFamilyInvitation()
   // 有邀请码时跳转邀请页，没有则跳转首页
-  const url = validCode ? `/views/my/joinFamily/index?invitationCode=${encodeURIComponent(code)}` : '/pages/home/index'
+  const url = validCode ? `/views/family/joinFamily/index?invitationCode=${encodeURIComponent(code)}` : '/pages/home/index'
   redirecting = new Promise<boolean>((resolve) => {
     uni.reLaunch({
       url,

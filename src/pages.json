@@ -64,25 +64,32 @@
       }
     },
     {
-      "path": "views/my/personalProfile/index",
+      "path": "views/user/personalProfile/index",
       "style": {
         "navigationBarTitleText": "个人资料"
       }
     },
     {
-      "path": "views/my/familyManage/index",
+      "path": "views/family/familyManage/index",
       "style": {
         "navigationBarTitleText": "家庭管理"
       }
     },
     {
-      "path": "views/my/createFamily/index",
+      "path": "views/family/createFamily/index",
       "style": {
         "navigationBarTitleText": "创建家庭"
       }
     },
     {
-      "path": "views/my/joinFamily/index",
+      "path": "views/family/myFamily/index",
+      "style": {
+        "navigationBarTitleText": "我的家庭",
+        "enablePullDownRefresh": true // 允许下拉刷新
+      }
+    },
+    {
+      "path": "views/family/joinFamily/index",
       "style": {
         "navigationBarTitleText": "加入我们"
       }

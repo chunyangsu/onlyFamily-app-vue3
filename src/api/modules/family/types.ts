@@ -1,3 +1,13 @@
+// 家庭列表
+export interface FamilyItem {
+  id: number
+  name: string
+  introduction: string
+  avatarId: number
+  avatarUrl: string
+  expiresTime: number | null
+}
+
 /**
  * 新建家庭
  */

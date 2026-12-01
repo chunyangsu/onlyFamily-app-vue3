@@ -61,7 +61,7 @@
                 </view>
                 <view class="nav-name">创建家庭</view>
               </view>
-              <view class="nav-item">
+              <view class="nav-item" @click="goToMyFamily">
                 <view class="nav-icon">
                   <SuImage name="family-switch.webp" />
                 </view>
@@ -243,21 +243,28 @@ watch([() => userStore.userInfo.id, () => userStore.userInfo.familyId], () => {
 // 跳转"个人资料"页面
 const goToPersonalProfile = () => {
   uni.navigateTo({
-    url: '/views/my/personalProfile/index'
+    url: '/views/user/personalProfile/index'
   })
 }
 
 // 跳转"家庭管理"页面
 const goToFamilyManage = () => {
   uni.navigateTo({
-    url: '/views/my/familyManage/index'
+    url: '/views/family/familyManage/index'
   })
 }
 
 // 跳转"创建家庭"页面
 const goToCreateFamily = () => {
   uni.navigateTo({
-    url: '/views/my/createFamily/index'
+    url: '/views/family/createFamily/index'
+  })
+}
+
+// 跳转"我的家庭"页面
+const goToMyFamily = () => {
+  uni.navigateTo({
+    url: '/views/family/myFamily/index'
   })
 }
 
@@ -313,7 +320,7 @@ onShareAppMessage((options) => {
       return {
         title: `邀请你加入「${invitationFamilyName.value}」`,
         // 接收方页面和路由留待下一步实现，先约定分享入口。
-        path: `/views/my/joinFamily/index?invitationCode=${encodeURIComponent(invitation.value.invitationCode)}`,
+        path: `/views/family/joinFamily/index?invitationCode=${encodeURIComponent(invitation.value.invitationCode)}`,
         imageUrl: 'https://only-family-static.oss-cn-shanghai.aliyuncs.com/family-invitation-share.webp'
       }
     }
@@ -455,7 +462,7 @@ onShow(async () => {
       .f-icon {
         width: 90rpx;
         height: 90rpx;
-        border-radius: 12rpx;
+        border-radius: 50%;
         overflow: hidden;
       }
 

@@ -1,5 +1,5 @@
 <template>
-  <view class="su-container personal-profile">
+  <view class="su-container family-manage">
     <view class="main">
       <view class="card-item">
         <view class="basic-info">
@@ -160,7 +160,7 @@ const handleChooseAvatar = async () => {
 </script>
 
 <style lang="scss" scoped>
-.personal-profile {
+.family-manage {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -212,7 +212,7 @@ const handleChooseAvatar = async () => {
       display: flex;
       justify-content: center;
       align-items: center;
-      border-radius: 12rpx;
+      border-radius: 50%;
       overflow: hidden;
     }
   }

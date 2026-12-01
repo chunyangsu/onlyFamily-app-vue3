@@ -1,5 +1,6 @@
 import request from '@/api/service'
 import type {
+  FamilyItem,
   CreateFamilyRequest,
   CreateFamilyResponse,
   FamilyDetailResponse,
@@ -12,6 +13,17 @@ import type {
   JoinFamilyRequest,
   JoinFamilyResponse
 } from '@/api/modules/family/types'
+
+/**
+ * 获取家庭列表
+ * @returns
+ */
+export const getFamilyListApi = (): Promise<FamilyItem[]> => {
+  return request<FamilyItem[]>({
+    url: '/api/family/getList',
+    method: 'GET'
+  })
+}
 
 /**
  * 新建家庭
