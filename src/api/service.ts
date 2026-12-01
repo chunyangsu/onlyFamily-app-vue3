@@ -1,5 +1,5 @@
 import type { Response } from './types'
-import { removeToken, removeUserInfo } from '@/utils/user'
+import { checkRequestPermission, handleUnauthorized } from './permission'
 
 // 获取后端地址的基础路径
 const baseUrl = import.meta.env.VITE_APP_BASE_API
@@ -15,6 +15,8 @@ const request = <T>(options: UniApp.RequestOptions): Promise<T> => {
     const token = uni.getStorageSync('token')
     // 获取本地存储的用户信息
     const userInfo = uni.getStorageSync('userInfo')
+    // 接口请求前的权限校验
+    checkRequestPermission(options.url, token, userInfo)
 
     // 发起请求
     uni.request({
@@ -68,24 +70,6 @@ const request = <T>(options: UniApp.RequestOptions): Promise<T> => {
         reject(error)
       }
     })
-
-    // token失效后的处理
-    const handleUnauthorized = () => {
-      // if (isRedirecting) {
-      //   return
-      // }
-      // isRedirecting = true
-      removeToken()
-      removeUserInfo()
-
-      uni.reLaunch({
-        url: '/pages/login/index',
-        complete: () => {
-          // isRedirecting = false
-          uni.showToast({ title: '身份凭证无效或过期', icon: 'none' })
-        }
-      })
-    }
   })
 }
 
