@@ -14,6 +14,7 @@ export interface LoginResponse {
 
 export interface UserInfo {
   id: number
+  familyCount: number // 所属家庭数量
   familyId: number // 所属家庭id
   nickname: string // 用户在所属家庭中的昵称
   avatarId: number // 用户在所属家庭中的头像id

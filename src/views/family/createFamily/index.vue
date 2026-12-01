@@ -32,6 +32,7 @@ import { useUserStore } from '@/stores/useUserStore'
 
 const userStore = useUserStore()
 const saving = ref(false)
+const fromLogin = ref(false)
 
 // 表单数据
 const formData = ref<CreateFamilyRequest>({
@@ -73,9 +74,8 @@ const saveData = async () => {
     const familyId = response.id
     setTimeout(() => {
       if (userStore.token !== currentToken || userStore.userInfo.familyId !== familyId) return
-      // 返回上一页
-      uni.navigateBack({
-        delta: 1,
+      uni.reLaunch({
+        url: fromLogin.value ? '/pages/home/index' : '/pages/my/index',
         fail: () => {
           saving.value = false
         }
@@ -92,7 +92,9 @@ const saveData = async () => {
 }
 
 // 页面加载时触发
-onLoad(() => {})
+onLoad((options) => {
+  fromLogin.value = options?.fromLogin === '1'
+})
 </script>
 
 <style lang="scss" scoped>

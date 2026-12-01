@@ -1,9 +1,10 @@
 import { getToken, getUserInfo, getFamilyInvitation, removeFamilyInvitation } from '@/utils/user'
+import { useUserStore } from '@/stores/useUserStore'
 
 let redirecting: Promise<boolean> | null = null
 
 /**
- * 登录后的唯一跳转入口：当前非登录页不打断；登录页优先恢复邀请，否则进入首页。
+ * 登录后的跳转入口：邀请优先，其次按家庭数量进入创建页、首页或选择页。
  * 跳转时读取最新缓存，只恢复固定邀请页，不接受外部传入任意返回地址。
  * 仅跳转不消费邀请码，401 再次登录时仍可恢复；并发调用共用一次跳转。
  */
@@ -14,23 +15,46 @@ export const redirectAfterLogin = (): Promise<boolean> => {
   }
   if (redirecting) return redirecting
 
-  // 获取邀请码
-  const code = getFamilyInvitation()
-  const validCode = typeof code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(code)
-  if (code && !validCode) removeFamilyInvitation()
-  // 有邀请码时跳转邀请页，没有则跳转首页
-  const url = validCode ? `/views/family/joinFamily/index?invitationCode=${encodeURIComponent(code)}` : '/pages/home/index'
-  redirecting = new Promise<boolean>((resolve) => {
-    uni.reLaunch({
-      url,
-      success: () => resolve(true),
-      fail: () => {
-        uni.showToast({ title: '页面跳转失败，请重试', icon: 'none' })
-        resolve(false)
+  redirecting = (async () => {
+    const code = getFamilyInvitation()
+    const validCode = typeof code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(code)
+    if (code && !validCode) removeFamilyInvitation()
+    let url: string
+    if (validCode) {
+      url = `/views/family/joinFamily/index?invitationCode=${encodeURIComponent(code)}`
+    } else {
+      const userInfo = getUserInfo()
+      if (userInfo.familyCount === 0) {
+        url = '/views/family/createFamily/index?fromLogin=1'
+      } else if (userInfo.familyCount === 1 && userInfo.familyId > 0) {
+        await useUserStore().getFamilyDetail(userInfo.familyId)
+        url = '/pages/home/index'
+      } else {
+        url = '/views/family/myFamily/index?fromLogin=1'
       }
+    }
+    // 等待家庭详情期间若已退出登录或离开登录页，不覆盖新的页面。
+    const currentPages = getCurrentPages()
+    if (!getToken() || currentPages[currentPages.length - 1]?.route !== 'pages/login/index') return false
+    return new Promise<boolean>((resolve) => {
+      uni.reLaunch({
+        url,
+        success: () => resolve(true),
+        fail: () => {
+          uni.showToast({ title: '页面跳转失败，请重试', icon: 'none' })
+          resolve(false)
+        }
+      })
     })
-  }).finally(() => {
-    redirecting = null
-  })
+  })()
+    .catch((error) => {
+      if ((error as { statusCode?: number })?.statusCode !== 401) {
+        uni.showToast({ title: '家庭信息加载失败，请重试', icon: 'none' })
+      }
+      return false
+    })
+    .finally(() => {
+      redirecting = null
+    })
   return redirecting
 }

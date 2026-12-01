@@ -30,7 +30,7 @@
               </view>
               <view class="f-content">
                 <view class="f-name">{{ userStore.familyInfo.name }}</view>
-                <view class="member-num">成员：{{ userStore.familyInfo.memberNum }}人</view>
+                <view class="member-num">成员：{{ userStore.familyInfo.memberCount }}人</view>
               </view>
               <view v-if="userStore.userInfo.role === 'admin'" class="f-edit" @click="goToFamilyManage">
                 <view class="f-role">管理员</view>
@@ -256,14 +256,14 @@ const goToFamilyManage = () => {
 // 跳转"创建家庭"页面
 const goToCreateFamily = () => {
   uni.navigateTo({
-    url: '/views/family/createFamily/index'
+    url: '/views/family/createFamily/index?fromLogin=0'
   })
 }
 
 // 跳转"我的家庭"页面
 const goToMyFamily = () => {
   uni.navigateTo({
-    url: '/views/family/myFamily/index'
+    url: '/views/family/myFamily/index?fromLogin=0'
   })
 }
 

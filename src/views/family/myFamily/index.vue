@@ -31,6 +31,7 @@ import { useUserStore } from '@/stores/useUserStore'
 const userStore = useUserStore()
 const switching = ref(false)
 const list = ref<FamilyItem[]>([])
+const fromLogin = ref(false)
 
 // 获取家庭列表
 const getFamilyList = async () => {
@@ -44,7 +45,7 @@ const changeFamily = async (data: FamilyItem) => {
   try {
     await userStore.changeFamily(data)
     // 重建 tab 页面，清除旧家庭的页面数据及购物车
-    await uni.reLaunch({ url: '/pages/my/index' })
+    await uni.reLaunch({ url: fromLogin.value ? '/pages/home/index' : '/pages/my/index' })
   } catch (error) {
     if ((error as { statusCode?: number })?.statusCode === 401) return
     uni.showToast({ title: '家庭信息加载失败，请重试', icon: 'none' })
@@ -53,7 +54,10 @@ const changeFamily = async (data: FamilyItem) => {
   }
 }
 
-onLoad(getFamilyList)
+onLoad((options) => {
+  fromLogin.value = options?.fromLogin === '1'
+  return getFamilyList()
+})
 
 onPullDownRefresh(async () => {
   try {

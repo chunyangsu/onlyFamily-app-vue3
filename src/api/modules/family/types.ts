@@ -30,7 +30,7 @@ export interface FamilyDetailResponse {
   name: string
   avatarId: number
   avatarUrl: string
-  memberNum: number
+  memberCount: number
 }
 
 // 家庭成员
@@ -100,7 +100,7 @@ export interface JoinFamilyResponse {
   avatarId: number
   avatarUrl: string
   expiresTime: number | null // 过期时间
-  memberNum: number
+  memberCount: number
   role: 'admin' | 'member'
   alreadyMember: boolean
 }

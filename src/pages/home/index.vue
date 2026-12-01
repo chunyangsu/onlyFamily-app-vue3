@@ -14,6 +14,7 @@
           <view v-for="(item, index) in familyMemberList" :key="item.id" class="member-item">
             <SuAvatar v-if="index < 3" :id="item.avatarId" :src="item.avatarUrl" :expires-time="item.expiresTime" />
           </view>
+          <view class="member-count">成员：{{ userStore.familyInfo.memberCount }}人</view>
         </view>
       </view>
       <view class="family-avatar">
@@ -212,11 +213,16 @@ onPullDownRefresh(async () => {
       .family-member {
         margin-top: 24rpx;
         display: flex;
+        align-items: center;
 
         .member-item {
           width: 80rpx;
           height: 80rpx;
           margin-right: 8rpx;
+        }
+        .member-count {
+          margin-left: 12rpx;
+          color: $textLight;
         }
       }
     }

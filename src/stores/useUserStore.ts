@@ -13,7 +13,7 @@ interface FamilyInfo {
   name: string
   avatarId: number
   avatarUrl: string
-  memberNum: number
+  memberCount: number
 }
 
 export const useUserStore = defineStore('user', () => {
@@ -22,6 +22,7 @@ export const useUserStore = defineStore('user', () => {
   // 用户信息
   const userInfo = ref<UserInfo>({
     id: 0,
+    familyCount: 0,
     familyId: 0,
     nickname: '',
     avatarId: 0,
@@ -35,7 +36,7 @@ export const useUserStore = defineStore('user', () => {
     name: '',
     avatarId: 0,
     avatarUrl: '',
-    memberNum: 0
+    memberCount: 0
   })
 
   // 切换家庭或重置账号后，未完成的家庭详情请求不得再写入状态和缓存。
@@ -65,6 +66,7 @@ export const useUserStore = defineStore('user', () => {
     token.value = response.token
     userInfo.value = {
       id: response.userInfo.id,
+      familyCount: response.userInfo.familyCount,
       // 查询到用户有且仅有一个所属家庭时，会自动返回家庭id
       familyId: response.userInfo.familyId,
       nickname: response.userInfo.nickname,
@@ -75,11 +77,8 @@ export const useUserStore = defineStore('user', () => {
     }
     setToken(token.value)
     setUserInfo(userInfo.value)
-    if (userInfo.value.familyId > 0) {
-      void getFamilyDetail(userInfo.value.familyId).catch(() => {
-        // 后台加载失败不阻塞登录；401 的登录跳转由请求层统一处理。
-      })
-    }
+    familyInfo.value = { id: 0, name: '', avatarId: 0, avatarUrl: '', memberCount: 0 }
+    removeFamilyInfo()
   }
 
   // 获取当前家庭详情
@@ -94,7 +93,7 @@ export const useUserStore = defineStore('user', () => {
       name: response.name,
       avatarId: response.avatarId,
       avatarUrl: response.avatarUrl,
-      memberNum: response.memberNum
+      memberCount: response.memberCount
     }
     setFamilyInfo(familyInfo.value)
   }
@@ -107,11 +106,12 @@ export const useUserStore = defineStore('user', () => {
     const nextUserInfo: UserInfo = {
       ...userInfo.value,
       familyId: data.id,
+      familyCount: Math.max(1, (userInfo.value.familyCount || 0) + (!sameFamily && !data.alreadyMember ? 1 : 0)),
       role: data.role,
       // 跨家庭时不能沿用旧家庭的昵称、头像。
       ...(!sameFamily ? { nickname: '', avatarId: 0, avatarUrl: '', expiresTime: null } : {})
     }
-    const nextFamilyInfo = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberNum: data.memberNum }
+    const nextFamilyInfo = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberCount: data.memberCount }
     setUserInfo(nextUserInfo)
     setFamilyInfo(nextFamilyInfo)
     userInfo.value = nextUserInfo
@@ -135,7 +135,7 @@ export const useUserStore = defineStore('user', () => {
 
   // 创建成功后立即切换当前家庭；昵称和头像以新家庭的成员记录为准
   const applyCreatedFamily = (data: CreateFamilyResponse): Promise<boolean> => {
-    return applyJoinedFamily({ ...data, memberNum: 1, role: 'admin', alreadyMember: false })
+    return applyJoinedFamily({ ...data, memberCount: 1, role: 'admin', alreadyMember: false })
   }
 
   // 先同步家庭 ID 和缓存，后续接口的权限校验及请求头才能使用新家庭。
@@ -150,7 +150,7 @@ export const useUserStore = defineStore('user', () => {
       expiresTime: null,
       role: 'member'
     }
-    familyInfo.value = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberNum: 0 }
+    familyInfo.value = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberCount: 0 }
     setUserInfo(userInfo.value)
     setFamilyInfo(familyInfo.value)
 
@@ -211,6 +211,7 @@ export const useUserStore = defineStore('user', () => {
     token.value = ''
     userInfo.value = {
       id: 0,
+      familyCount: 0,
       nickname: '',
       familyId: 0,
       avatarId: 0,
@@ -223,7 +224,7 @@ export const useUserStore = defineStore('user', () => {
       name: '',
       avatarId: 0,
       avatarUrl: '',
-      memberNum: 0
+      memberCount: 0
     }
   }
 
@@ -244,7 +245,7 @@ export const useUserStore = defineStore('user', () => {
     }
     userInfo.value = cacheUserInfo
     // 新用户尚未加入家庭，或家庭信息尚未缓存，不代表登录失效。
-    familyInfo.value = cacheUserInfo.familyId > 0 && cacheFamilyInfo?.id === cacheUserInfo.familyId ? cacheFamilyInfo : { id: 0, name: '', avatarId: 0, avatarUrl: '', memberNum: 0 }
+    familyInfo.value = cacheUserInfo.familyId > 0 && cacheFamilyInfo?.id === cacheUserInfo.familyId ? cacheFamilyInfo : { id: 0, name: '', avatarId: 0, avatarUrl: '', memberCount: 0 }
     // todo:通过后端验证 Token
     // try {
     //   const userInfo = await getUserProfileApi()
@@ -259,5 +260,5 @@ export const useUserStore = defineStore('user', () => {
     // }
   }
 
-  return { token, userInfo, familyInfo, login, logout, initUserStore, applyJoinedFamily, applyCreatedFamily, changeFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
+  return { token, userInfo, familyInfo, login, logout, initUserStore, getFamilyDetail, applyJoinedFamily, applyCreatedFamily, changeFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
 })
