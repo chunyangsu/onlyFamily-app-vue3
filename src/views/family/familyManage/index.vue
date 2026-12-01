@@ -9,12 +9,7 @@
             <view class="item-right">
               <view class="right-value">
                 <view class="avatar-icon">
-                  <view v-if="userStore.familyInfo.avatarId > 0" class="w-100% h-100%">
-                    <SuImage :src="userStore.familyInfo.avatarUrl" />
-                  </view>
-                  <view v-else class="w-100% h-100%">
-                    <SuImage name="family-logo.webp" />
-                  </view>
+                  <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
                 </view>
               </view>
               <view class="right-arrow">
@@ -209,11 +204,6 @@ const handleChooseAvatar = async () => {
     .avatar-icon {
       width: 70rpx;
       height: 70rpx;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border-radius: 50%;
-      overflow: hidden;
     }
   }
   .footer {

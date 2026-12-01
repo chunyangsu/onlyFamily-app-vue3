@@ -4,7 +4,7 @@ import { loginApi } from '@/api/modules/user'
 import { getFamilyDetailApi, getFamilyMemberListApi } from '@/api/modules/family'
 // ts
 import type { LoginRequest, UserInfo, UserAvatarResponse, UserNicknameResponse } from '@/api/modules/user/types'
-import type { CreateFamilyResponse, FamilyAvatarResponse, JoinFamilyResponse } from '@/api/modules/family/types'
+import type { CreateFamilyResponse, FamilyAvatarResponse, FamilyItem, JoinFamilyResponse } from '@/api/modules/family/types'
 // utils
 import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, getFamilyInfo, setFamilyInfo, removeFamilyInfo, removeFamilyInvitation } from '@/utils/user'
 
@@ -138,6 +138,31 @@ export const useUserStore = defineStore('user', () => {
     return applyJoinedFamily({ ...data, memberNum: 1, role: 'admin', alreadyMember: false })
   }
 
+  // 先同步家庭 ID 和缓存，后续接口的权限校验及请求头才能使用新家庭。
+  const changeFamily = async (data: FamilyItem) => {
+    familyDetailRequestVersion++
+    userInfo.value = {
+      ...userInfo.value,
+      familyId: data.id,
+      nickname: '',
+      avatarId: 0,
+      avatarUrl: '',
+      expiresTime: null,
+      role: 'member'
+    }
+    familyInfo.value = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberNum: 0 }
+    setUserInfo(userInfo.value)
+    setFamilyInfo(familyInfo.value)
+
+    await getFamilyDetail(data.id)
+    const members = await getFamilyMemberListApi(data.id)
+    const member = members.find((item) => item.id === userInfo.value.id)
+    if (member) {
+      userInfo.value = { ...userInfo.value, nickname: member.nickname, avatarId: member.avatarId, avatarUrl: member.avatarUrl, expiresTime: member.expiresTime, role: member.role }
+      setUserInfo(userInfo.value)
+    }
+  }
+
   // 绑定成功后同步头像，保留其他用户信息
   const updateUserAvatar = (data: UserAvatarResponse) => {
     if (!Number.isInteger(data.avatarId) || data.avatarId <= 0 || !data.avatarUrl?.trim()) {
@@ -234,5 +259,5 @@ export const useUserStore = defineStore('user', () => {
     // }
   }
 
-  return { token, userInfo, familyInfo, login, logout, initUserStore, applyJoinedFamily, applyCreatedFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
+  return { token, userInfo, familyInfo, login, logout, initUserStore, applyJoinedFamily, applyCreatedFamily, changeFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
 })

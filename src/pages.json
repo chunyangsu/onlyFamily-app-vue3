@@ -84,7 +84,7 @@
     {
       "path": "views/family/myFamily/index",
       "style": {
-        "navigationBarTitleText": "我的家庭",
+        "navigationBarTitleText": "家庭列表",
         "enablePullDownRefresh": true // 允许下拉刷新
       }
     },

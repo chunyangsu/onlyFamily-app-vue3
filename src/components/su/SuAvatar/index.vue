@@ -1,10 +1,20 @@
 <template>
-  <view :class="[props.id > 0 ? 'avatar-img' : 'avatar-icon', 'su-avatar']">
-    <view v-if="props.id > 0" class="img">
-      <SuImage :src="localSrc" />
+  <view class="su-avatar">
+    <!-- 用户头像 -->
+    <view v-if="props.module === 'user'" :class="[props.id > 0 ? 'user-img' : 'user-bg', 'user-avatar', 'avatar-container']">
+      <view v-if="props.id > 0" class="avatar-img">
+        <SuImage :src="localSrc" />
+      </view>
+      <view v-else class="icon">
+        <SuImage name="avatar.webp" />
+      </view>
     </view>
-    <view v-else class="icon">
-      <SuImage name="avatar.webp" />
+    <!-- 家庭头像 -->
+    <view v-if="props.module === 'family'" :class="['family-avatar', 'avatar-container']">
+      <view class="avatar-img">
+        <SuImage v-if="props.id > 0" :src="localSrc" />
+        <SuImage v-else name="family-logo.webp" />
+      </view>
     </view>
   </view>
 </template>
@@ -32,7 +42,6 @@ interface Props {
   refreshExpiresTime?: boolean // 是否需要刷新url地址过期时间
   width?: string // 宽度
   height?: string // 高度
-  // module?: string // 所属业务模块
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -43,7 +52,6 @@ const props = withDefaults(defineProps<Props>(), {
   refreshExpiresTime: false,
   width: '100%',
   height: '100%'
-  // module: ''
 })
 
 const localSrc = ref('')
@@ -89,7 +97,7 @@ const refreshAvatar = async () => {
     emit('refresh', { avatarId: props.id, avatarUrl: attachment.url, expiresTime: attachment.expiresTime })
     scheduleRefresh(attachment.expiresTime)
   } catch (error) {
-    // 本阶段只实现正常续签，接口失败不自动重试。
+    // 本阶段只实现正常续签，接口失败不自动重试
     console.error('[SuAvatar] 刷新头像地址失败:', error)
   } finally {
     refreshing = false
@@ -123,24 +131,34 @@ onBeforeUnmount(() => {
 .su-avatar {
   width: 100%;
   height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-  overflow: hidden;
-  .img {
+  .avatar-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .avatar-img {
     width: 100%;
     height: 100%;
   }
-  .icon {
-    width: 64rpx;
-    height: 70rpx;
+  // 用户头像
+  .user-avatar {
+    .icon {
+      width: 64rpx;
+      height: 70rpx;
+    }
   }
-}
-.avatar-img {
-  border: 2rpx solid $line;
-}
-.avatar-icon {
-  background-color: $subBg;
+  .user-img {
+    border: 2rpx solid $line;
+  }
+  .user-bg {
+    background-color: $subBg;
+  }
+  // 家庭头像
+  .family-avatar {
+  }
 }
 </style>

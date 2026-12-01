@@ -3,12 +3,14 @@
     <view class="main">
       <view v-for="item in list" :key="item.id" class="card-item" @click="changeFamily(item)">
         <view class="item-avatar">
-          <SuImage v-if="item.avatarId > 0" :src="item.avatarUrl" />
-          <SuImage v-else name="family-logo.webp" />
+          <SuAvatar :id="item.avatarId" :src="item.avatarUrl" module="family" />
         </view>
         <view class="item-info">
           <view class="item-name text-overflow">{{ item.name }}</view>
           <view class="item-introduction text-overflow">{{ item.introduction }}</view>
+        </view>
+        <view class="item-arrow">
+          <wd-icon name="right" :size="20" />
         </view>
       </view>
     </view>
@@ -23,8 +25,11 @@
 import { getFamilyListApi } from '@/api/modules/family'
 // ts
 import type { FamilyItem } from '@/api/modules/family/types'
+import { useUserStore } from '@/stores/useUserStore'
 // utils
 
+const userStore = useUserStore()
+const switching = ref(false)
 const list = ref<FamilyItem[]>([])
 
 // 获取家庭列表
@@ -33,8 +38,19 @@ const getFamilyList = async () => {
 }
 
 // 切换家庭
-const changeFamily = (data: FamilyItem) => {
-  console.log(data)
+const changeFamily = async (data: FamilyItem) => {
+  if (switching.value) return
+  switching.value = true
+  try {
+    await userStore.changeFamily(data)
+    // 重建 tab 页面，清除旧家庭的页面数据及购物车
+    await uni.reLaunch({ url: '/pages/my/index' })
+  } catch (error) {
+    if ((error as { statusCode?: number })?.statusCode === 401) return
+    uni.showToast({ title: '家庭信息加载失败，请重试', icon: 'none' })
+  } finally {
+    switching.value = false
+  }
 }
 
 onLoad(getFamilyList)
@@ -68,13 +84,12 @@ onPullDownRefresh(async () => {
         width: 150rpx;
         height: 150rpx;
         flex-shrink: 0;
-        border-radius: 50%;
-        overflow: hidden;
       }
       .item-info {
         flex: 1;
         min-width: 0;
         margin-left: 30rpx;
+        margin-right: 12rpx;
         .item-name {
           font-size: 36rpx;
           color: $textDefault;
@@ -85,6 +100,10 @@ onPullDownRefresh(async () => {
           font-size: 32rpx;
           color: $textLight;
         }
+      }
+      .item-arrow {
+        display: flex;
+        color: $textLight;
       }
     }
   }

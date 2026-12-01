@@ -37,6 +37,7 @@ export interface FamilyDetailResponse {
 export interface FamilyMemberItem {
   id: number
   nickname: string
+  role: 'admin' | 'member'
   avatarId: number
   avatarUrl: string
   expiresTime: number | null

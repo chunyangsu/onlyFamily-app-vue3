@@ -16,9 +16,8 @@
           </view>
         </view>
       </view>
-      <view class="family-logo">
-        <SuImage v-if="userStore.familyInfo.avatarId > 0" :src="userStore.familyInfo.avatarUrl" />
-        <SuImage v-else name="family-logo.webp" />
+      <view class="family-avatar">
+        <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
       </view>
     </view>
     <!-- 今日菜单-模块 -->
@@ -123,6 +122,7 @@ const getFamilyMemberList = async () => {
     familyMemberList.value.push({
       id: item.id,
       nickname: item.nickname,
+      role: item.role,
       avatarId: item.avatarId,
       avatarUrl: item.avatarUrl,
       expiresTime: item.expiresTime
@@ -221,14 +221,9 @@ onPullDownRefresh(async () => {
       }
     }
 
-    .family-logo {
+    .family-avatar {
       width: 250rpx;
       height: 250rpx;
-      line-height: 246rpx;
-      text-align: center;
-      margin-top: 24rpx;
-      border-radius: 50%;
-      overflow: hidden;
     }
   }
 

@@ -25,9 +25,8 @@
         <SuCard hide-header>
           <view class="family">
             <view class="f-header">
-              <view class="f-icon">
-                <SuImage v-if="userStore.familyInfo.avatarId > 0" :src="userStore.familyInfo.avatarUrl" />
-                <SuImage v-else name="family-logo.webp" />
+              <view class="f-avatar">
+                <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
               </view>
               <view class="f-content">
                 <view class="f-name">{{ userStore.familyInfo.name }}</view>
@@ -459,11 +458,9 @@ onShow(async () => {
     .f-header {
       display: flex;
 
-      .f-icon {
+      .f-avatar {
         width: 90rpx;
         height: 90rpx;
-        border-radius: 50%;
-        overflow: hidden;
       }
 
       .f-content {
