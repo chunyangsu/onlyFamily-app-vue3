@@ -35,6 +35,7 @@ const fromLogin = ref(false)
 
 // 获取家庭列表
 const getFamilyList = async () => {
+  list.value = []
   list.value = await getFamilyListApi()
 }
 

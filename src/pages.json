@@ -89,6 +89,13 @@
       }
     },
     {
+      "path": "views/family/familyMember/index",
+      "style": {
+        "navigationBarTitleText": "家庭成员",
+        "enablePullDownRefresh": true // 允许下拉刷新
+      }
+    },
+    {
       "path": "views/family/joinFamily/index",
       "style": {
         "navigationBarTitleText": "加入我们"

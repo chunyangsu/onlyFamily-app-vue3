@@ -40,7 +40,7 @@
               </view>
             </view>
             <view class="nav-menu">
-              <view class="nav-item">
+              <view class="nav-item" @click="goToFamilyMember">
                 <view class="nav-icon">
                   <view class="h-42rpx m-t-6rpx">
                     <SuImage name="family-members.webp" />
@@ -250,6 +250,13 @@ const goToPersonalProfile = () => {
 const goToFamilyManage = () => {
   uni.navigateTo({
     url: '/views/family/familyManage/index'
+  })
+}
+
+// 跳转"家庭成员"页面
+const goToFamilyMember = () => {
+  uni.navigateTo({
+    url: '/views/family/familyMember/index'
   })
 }
 
