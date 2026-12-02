@@ -15,7 +15,7 @@
       </view>
       <view class="agree">
         <view class="check-box">
-          <wd-checkbox v-model="checked" checked-color="#feae39" />
+          <wd-checkbox v-model="checked" />
         </view>
         <view class="text">我已阅读并同意</view>
         <view class="agreement" @click="goToServiceAgreement">《用户服务协议》</view>
@@ -165,6 +165,7 @@ onUnload(() => {
     margin-top: 40rpx;
 
     .check-box {
+      --wot-checkbox-color-checked: #{$theme};
       margin-right: 8rpx;
     }
 
