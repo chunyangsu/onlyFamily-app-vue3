@@ -7,13 +7,13 @@
       </view>
       <!-- 顶部菜单栏 -->
       <view class="top-nav">
-        <view class="nav-item" @click="goToFoodOrder">
+        <view class="nav-item" @click="goTRandom">
           <view class="nav-icon">
             <SuImage name="random-meal.webp" />
           </view>
           <view class="nav-name">随机套餐</view>
         </view>
-        <view class="nav-item" @click="goToFoodOrder">
+        <view class="nav-item" @click="goToMyCollect">
           <view class="nav-icon">
             <SuImage name="favorites.webp" />
           </view>
@@ -125,6 +125,26 @@ import type { DishCategoryItem } from '@/pages/foodMenu/types'
 import type { DishGroupItem, DishItem } from '@/api/modules/food/dish/types'
 import { decimal } from '@/utils/decimal'
 
+// 跳转"随机套餐"页面
+const goTRandom = () => {
+  // uni.navigateTo({
+  //   url: '/views/food/foodOrder/index'
+  // })
+  uni.showToast({
+    title: '即将开放',
+    icon: 'none'
+  })
+}
+// 跳转"我的收藏"页面
+const goToMyCollect = () => {
+  // uni.navigateTo({
+  //   url: '/views/food/foodOrder/index'
+  // })
+  uni.showToast({
+    title: '即将开放',
+    icon: 'none'
+  })
+}
 // 跳转"订单管理"页面
 const goToFoodOrder = () => {
   uni.navigateTo({

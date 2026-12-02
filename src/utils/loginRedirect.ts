@@ -1,10 +1,11 @@
-import { getToken, getUserInfo, getFamilyInvitation, removeFamilyInvitation } from '@/utils/user'
+import { getToken, getUserInfo, getFamilyInfo, getFamilyInvitation, removeFamilyInvitation } from '@/utils/user'
+import { getFamilyListApi } from '@/api/modules/family'
 import { useUserStore } from '@/stores/useUserStore'
 
 let redirecting: Promise<boolean> | null = null
 
 /**
- * 登录后的跳转入口：邀请优先，其次按家庭数量进入创建页、首页或选择页。
+ * 登录后的跳转入口：邀请优先，已选家庭直接进入首页，否则按家庭数量处理。
  * 跳转时读取最新缓存，只恢复固定邀请页，不接受外部传入任意返回地址。
  * 仅跳转不消费邀请码，401 再次登录时仍可恢复；并发调用共用一次跳转。
  */
@@ -24,11 +25,24 @@ export const redirectAfterLogin = (): Promise<boolean> => {
       url = `/views/family/joinFamily/index?invitationCode=${encodeURIComponent(code)}`
     } else {
       const userInfo = getUserInfo()
-      if (userInfo.familyCount === 0) {
-        url = '/views/family/createFamily/index?fromLogin=1'
-      } else if (userInfo.familyCount === 1 && userInfo.familyId > 0) {
-        await useUserStore().getFamilyDetail(userInfo.familyId)
+      if (userInfo.familyId > 0) {
+        // 刷新时沿用已选家庭；首次登录或详情缓存缺失时先补齐家庭信息。
+        if (getFamilyInfo()?.id !== userInfo.familyId) {
+          await useUserStore().getFamilyDetail(userInfo.familyId)
+        }
         url = '/pages/home/index'
+      } else if (userInfo.familyCount === 0) {
+        url = '/views/family/createFamily/index?fromLogin=1'
+      } else if (userInfo.familyCount === 1) {
+        const families = await getFamilyListApi()
+        const family = families[0]
+        if (family) {
+          // changeFamily 会先同步家庭 ID 和缓存，再加载详情及成员资料。
+          await useUserStore().changeFamily(family)
+          url = '/pages/home/index'
+        } else {
+          url = '/views/family/createFamily/index?fromLogin=1'
+        }
       } else {
         url = '/views/family/myFamily/index?fromLogin=1'
       }

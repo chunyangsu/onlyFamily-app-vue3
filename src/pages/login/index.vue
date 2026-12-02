@@ -18,8 +18,8 @@
           <wd-checkbox v-model="checked" checked-color="#feae39" />
         </view>
         <view class="text">我已阅读并同意</view>
-        <view class="agreement">《用户服务协议》</view>
-        <view class="policy">《隐私政策》</view>
+        <view class="agreement" @click="goToServiceAgreement">《用户服务协议》</view>
+        <view class="policy" @click="goToPrivacyPolicy">《隐私政策》</view>
       </view>
     </view>
   </view>
@@ -38,6 +38,19 @@ const userStore = useUserStore()
 const checked = ref(false)
 const loggingIn = ref(false)
 let pageVisible = false
+
+// 跳转"用户服务协议"页面
+const goToServiceAgreement = () => {
+  uni.navigateTo({
+    url: '/views/setting/serviceAgreement/index'
+  })
+}
+// 跳转"隐私政策"页面
+const goToPrivacyPolicy = () => {
+  uni.navigateTo({
+    url: '/views/setting/privacyPolicy/index'
+  })
+}
 
 // 登录
 const handleLogin = async () => {

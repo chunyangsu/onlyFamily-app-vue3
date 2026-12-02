@@ -82,7 +82,8 @@
               </view>
               <view class="item-name">我的菜谱</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <!-- <wd-icon name="right" :size="18" /> -->
+                <view class="pedding-tip">即将开放</view>
               </view>
             </view>
             <view class="list-item">
@@ -93,7 +94,8 @@
               </view>
               <view class="item-name">我的收藏</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <!-- <wd-icon name="right" :size="18" /> -->
+                <view class="pedding-tip">即将开放</view>
               </view>
             </view>
             <view class="list-item">
@@ -104,7 +106,8 @@
               </view>
               <view class="item-name">我的订单</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <!-- <wd-icon name="right" :size="18" /> -->
+                <view class="pedding-tip">即将开放</view>
               </view>
             </view>
           </view>
@@ -122,10 +125,11 @@
               </view>
               <view class="item-name">消息通知</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <!-- <wd-icon name="right" :size="18" /> -->
+                <view class="pedding-tip">即将开放</view>
               </view>
             </view>
-            <view class="list-item">
+            <!-- <view class="list-item">
               <view class="item-left">
                 <view class="item-icon w-48rpx h-54rpx">
                   <SuImage name="security.webp" />
@@ -133,10 +137,10 @@
               </view>
               <view class="item-name">隐私与账号安全</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <wd-icon name="right" :size="18" />
               </view>
-            </view>
-            <view class="list-item">
+            </view> -->
+            <!-- <view class="list-item">
               <view class="item-left">
                 <view class="item-icon w-48rpx h-48rpx">
                   <SuImage name="policy.webp" />
@@ -144,9 +148,9 @@
               </view>
               <view class="item-name">用户服务协议与隐私政策</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <wd-icon name="right" :size="18" />
               </view>
-            </view>
+            </view> -->
             <view class="list-item">
               <view class="item-left">
                 <view class="item-icon w-52rpx h-48rpx">
@@ -155,7 +159,8 @@
               </view>
               <view class="item-name">意见反馈</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <!-- <wd-icon name="right" :size="18" /> -->
+                <view class="pedding-tip">即将开放</view>
               </view>
             </view>
             <view class="list-item">
@@ -164,9 +169,9 @@
                   <SuImage name="about.webp" />
                 </view>
               </view>
-              <view class="item-name">关于 OnlyFamily</view>
+              <view class="item-name" @click="goToAbout">关于唯家</view>
               <view class="item-arrow">
-                <wd-icon name="right" size="28rpx" />
+                <wd-icon name="right" :size="18" />
               </view>
             </view>
           </view>
@@ -271,6 +276,13 @@ const goToCreateFamily = () => {
 const goToMyFamily = () => {
   uni.navigateTo({
     url: '/views/family/myFamily/index?fromLogin=0'
+  })
+}
+
+// 跳转"关于唯家"页面
+const goToAbout = () => {
+  uni.navigateTo({
+    url: '/views/setting/about/index'
   })
 }
 

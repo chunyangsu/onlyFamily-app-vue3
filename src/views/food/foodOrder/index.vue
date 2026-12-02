@@ -2,7 +2,7 @@
   <view class="su-container food-order">
     <view class="tab-menu">
       <view class="tab-item active">全部订单</view>
-      <view class="tab-item">我的订单</view>
+      <view class="tab-item" @click="viewMyOrder">我的订单</view>
     </view>
     <view class="order-list">
       <view v-for="item in orderList" :key="item.id" class="order-item">
@@ -36,13 +36,13 @@
           <view v-else class="no-remark">暂无备注</view>
         </view>
         <!-- 订单进度 -->
-        <view class="order-progress">订单进度</view>
+        <!-- <view class="order-progress">订单进度</view> -->
         <!-- 操作栏 -->
-        <view class="btn-bar">
+        <!-- <view class="btn-bar">
           <view class="cancel btn-item">取消订单</view>
           <view class="delete btn-item">删除订单</view>
           <view class="complete btn-item">完成订单</view>
-        </view>
+        </view> -->
       </view>
     </view>
   </view>
@@ -56,6 +56,13 @@ import { getFoodOrderListApi } from '@/api/modules/food/foodOrder'
 import type { FoodOrderItem } from '@/api/modules/food/foodOrder/types'
 // utils
 import { parseTime } from '@/utils/time'
+
+const viewMyOrder = () => {
+  uni.showToast({
+    title: '即将开放',
+    icon: 'none'
+  })
+}
 
 // 订单列表
 const orderList = ref<FoodOrderItem[]>([])

@@ -100,6 +100,24 @@
       "style": {
         "navigationBarTitleText": "加入我们"
       }
+    },
+    {
+      "path": "views/setting/about/index",
+      "style": {
+        "navigationBarTitleText": "关于唯家"
+      }
+    },
+    {
+      "path": "views/setting/serviceAgreement/index",
+      "style": {
+        "navigationBarTitleText": "用户服务协议"
+      }
+    },
+    {
+      "path": "views/setting/privacyPolicy/index",
+      "style": {
+        "navigationBarTitleText": "隐私政策"
+      }
     }
   ],
   "globalStyle": {
