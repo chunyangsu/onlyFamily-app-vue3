@@ -11,14 +11,23 @@
         </view>
         <!-- 家庭成员 -->
         <view class="family-member">
-          <view v-for="(item, index) in familyMemberList" :key="item.id" class="member-item">
-            <SuAvatar v-if="index < 3" :id="item.avatarId" :src="item.avatarUrl" :expires-time="item.expiresTime" />
+          <view v-for="(item, index) in familyMemberList" :key="item.id">
+            <view v-if="index < 3" class="member-item">
+              <SuAvatar :id="item.avatarId" :src="item.avatarUrl" :expires-time="item.expiresTime" />
+            </view>
           </view>
           <view class="member-count">成员：{{ userStore.familyInfo.memberCount }}人</view>
         </view>
       </view>
       <view class="family-avatar">
-        <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
+        <SuAvatar
+          :id="userStore.familyInfo.avatarId"
+          :src="userStore.familyInfo.avatarUrl"
+          :expires-time="userStore.familyInfo.expiresTime"
+          module="family"
+          refresh-expires-time
+          @refresh="userStore.updateFamilyAvatar"
+        />
       </view>
     </view>
     <!-- 今日菜单-模块 -->

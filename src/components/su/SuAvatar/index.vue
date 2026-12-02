@@ -28,9 +28,10 @@ export default {
 import { onBeforeUnmount, ref, watch } from 'vue'
 // 全局属性
 // api
-import { getAttachmentListApi } from '@/api/common/attachment'
+import { getToken, getUserInfo } from '@/utils/user'
+import { AVATAR_REFRESH_BEFORE, refreshAvatarUrl } from '@/utils/avatarUrl'
 // ts
-import type { UserAvatarResponse } from '@/api/modules/user/types'
+import type { AvatarUrlResponse } from '@/api/common/attachment/types'
 // utils
 
 // props属性
@@ -57,10 +58,10 @@ const props = withDefaults(defineProps<Props>(), {
 const localSrc = ref('')
 
 const emit = defineEmits<{
-  (event: 'refresh', avatar: UserAvatarResponse): void
+  (event: 'refresh', avatar: AvatarUrlResponse): void
 }>()
 
-const refreshBefore = 5 * 60 * 1000
+const refreshBefore = AVATAR_REFRESH_BEFORE
 let timer: ReturnType<typeof setTimeout> | undefined
 let refreshing = false
 let unmounted = false
@@ -87,15 +88,28 @@ const scheduleRefresh = (expiresTime: number | null) => {
 const refreshAvatar = async () => {
   if (unmounted || refreshing || !props.refreshExpiresTime || props.id <= 0) return
   refreshing = true
+  const avatarId = props.id
+  const module = props.module
+  const requestToken = getToken()
+  const requestUser = getUserInfo()
   try {
-    const list = await getAttachmentListApi({ ids: props.id.toString() })
-    if (unmounted || !props.refreshExpiresTime) return
-    const attachment = list.find((item) => item.id === props.id)
-    if (!attachment?.url || typeof attachment.expiresTime !== 'number' || !Number.isFinite(attachment.expiresTime) || attachment.expiresTime <= Date.now() + refreshBefore) return
+    const avatar = await refreshAvatarUrl(avatarId)
+    const currentUser = getUserInfo()
+    if (
+      unmounted ||
+      !props.refreshExpiresTime ||
+      props.id !== avatarId ||
+      props.module !== module ||
+      getToken() !== requestToken ||
+      currentUser?.id !== requestUser?.id ||
+      currentUser?.familyId !== requestUser?.familyId
+    )
+      return
+    if (!avatar) return
 
-    localSrc.value = attachment.url
-    emit('refresh', { avatarId: props.id, avatarUrl: attachment.url, expiresTime: attachment.expiresTime })
-    scheduleRefresh(attachment.expiresTime)
+    localSrc.value = avatar.avatarUrl
+    emit('refresh', avatar)
+    scheduleRefresh(avatar.expiresTime)
   } catch (error) {
     // 本阶段只实现正常续签，接口失败不自动重试
     console.error('[SuAvatar] 刷新头像地址失败:', error)
@@ -105,7 +119,7 @@ const refreshAvatar = async () => {
 }
 
 watch(
-  () => [props.id, props.src, props.expiresTime, props.refreshExpiresTime] as const,
+  () => [props.module, props.id, props.src, props.expiresTime, props.refreshExpiresTime] as const,
   () => {
     localSrc.value = props.src
     scheduleRefresh(props.expiresTime)

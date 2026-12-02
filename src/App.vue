@@ -12,6 +12,7 @@ onLaunch(async () => {
 onShow(async () => {
   // onShow 会覆盖小程序从后台恢复的场景，不能只依赖 onLaunch。
   await userStore.initUserStore()
+  await userStore.refreshExpiringAvatars()
 })
 
 onHide(() => {})

@@ -2,6 +2,12 @@
  * 附件列表
  */
 
+export interface AvatarUrlResponse {
+  avatarId: number
+  avatarUrl: string
+  expiresTime: number | null
+}
+
 export interface AttachmentQuery {
   ids: string // 附件ids
 }

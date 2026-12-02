@@ -62,7 +62,7 @@ const formData = ref<InvitationDetailResponse>({
   familyAvatarId: 0,
   familyAvatarUrl: '',
   status: '',
-  expiresTime: 0,
+  expiresTime: null,
   isMember: false
 })
 

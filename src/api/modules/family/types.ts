@@ -30,6 +30,7 @@ export interface FamilyDetailResponse {
   name: string
   avatarId: number
   avatarUrl: string
+  expiresTime: number | null // url地址过期时间
   memberCount: number
 }
 
@@ -55,6 +56,7 @@ export interface FamilyAvatarRequest {
 export interface FamilyAvatarResponse {
   avatarId: number
   avatarUrl: string
+  expiresTime: number | null // url地址过期时间
 }
 
 /**
@@ -83,7 +85,7 @@ export interface InvitationDetailResponse {
   familyAvatarId: number
   familyAvatarUrl: string
   status: string
-  expiresTime: number
+  expiresTime: number | null
   isMember: boolean // 是否已是成员
 }
 

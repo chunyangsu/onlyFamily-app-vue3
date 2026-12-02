@@ -9,7 +9,7 @@
             <view class="item-right">
               <view class="right-value">
                 <view class="avatar-icon">
-                  <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
+                  <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" :expires-time="userStore.familyInfo.expiresTime" module="family" />
                 </view>
               </view>
               <view class="right-arrow">

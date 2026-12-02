@@ -28,7 +28,7 @@
             </view>
           </view>
           <!-- 性别 -->
-          <view class="row-item">
+          <!-- <view class="row-item">
             <view class="item-left">性别</view>
             <view class="item-right">
               <view class="right-value no-set">未设置</view>
@@ -36,9 +36,9 @@
                 <wd-icon name="right" size="28rpx" />
               </view>
             </view>
-          </view>
+          </view> -->
           <!-- 手机号 -->
-          <view class="row-item">
+          <!-- <view class="row-item">
             <view class="item-left">手机号</view>
             <view class="item-right">
               <view class="right-value no-set">未绑定</view>
@@ -46,9 +46,9 @@
                 <wd-icon name="right" size="28rpx" />
               </view>
             </view>
-          </view>
+          </view> -->
           <!-- 邮箱 -->
-          <view class="row-item">
+          <!-- <view class="row-item">
             <view class="item-left">邮箱</view>
             <view class="item-right">
               <view class="right-value no-set">未绑定</view>
@@ -56,7 +56,7 @@
                 <wd-icon name="right" size="28rpx" />
               </view>
             </view>
-          </view>
+          </view> -->
         </view>
       </view>
     </view>

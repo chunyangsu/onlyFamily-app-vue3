@@ -26,7 +26,7 @@
           <view class="family">
             <view class="f-header">
               <view class="f-avatar">
-                <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" module="family" />
+                <SuAvatar :id="userStore.familyInfo.avatarId" :src="userStore.familyInfo.avatarUrl" :expires-time="userStore.familyInfo.expiresTime" module="family" />
               </view>
               <view class="f-content">
                 <view class="f-name">{{ userStore.familyInfo.name }}</view>

@@ -3,7 +3,7 @@
     <view class="main">
       <view v-for="item in list" :key="item.id" class="card-item" @click="changeFamily(item)">
         <view class="item-avatar">
-          <SuAvatar :id="item.avatarId" :src="item.avatarUrl" module="family" />
+          <SuAvatar :id="item.avatarId" :src="item.avatarUrl" :expires-time="item.expiresTime" module="family" />
         </view>
         <view class="item-info">
           <view class="item-name text-overflow">{{ item.name }}</view>

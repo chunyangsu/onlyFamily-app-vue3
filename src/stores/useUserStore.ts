@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { isAvatarUrlExpiring, refreshAvatarUrl } from '@/utils/avatarUrl'
 // api
 import { loginApi } from '@/api/modules/user'
 import { getFamilyDetailApi, getFamilyMemberListApi } from '@/api/modules/family'
@@ -13,6 +14,7 @@ interface FamilyInfo {
   name: string
   avatarId: number
   avatarUrl: string
+  expiresTime: number | null // url地址过期时间
   memberCount: number
 }
 
@@ -36,6 +38,7 @@ export const useUserStore = defineStore('user', () => {
     name: '',
     avatarId: 0,
     avatarUrl: '',
+    expiresTime: null,
     memberCount: 0
   })
 
@@ -77,7 +80,7 @@ export const useUserStore = defineStore('user', () => {
     }
     setToken(token.value)
     setUserInfo(userInfo.value)
-    familyInfo.value = { id: 0, name: '', avatarId: 0, avatarUrl: '', memberCount: 0 }
+    familyInfo.value = { id: 0, name: '', avatarId: 0, avatarUrl: '', expiresTime: null, memberCount: 0 }
     removeFamilyInfo()
   }
 
@@ -93,6 +96,7 @@ export const useUserStore = defineStore('user', () => {
       name: response.name,
       avatarId: response.avatarId,
       avatarUrl: response.avatarUrl,
+      expiresTime: response.expiresTime,
       memberCount: response.memberCount
     }
     setFamilyInfo(familyInfo.value)
@@ -111,7 +115,7 @@ export const useUserStore = defineStore('user', () => {
       // 跨家庭时不能沿用旧家庭的昵称、头像。
       ...(!sameFamily ? { nickname: '', avatarId: 0, avatarUrl: '', expiresTime: null } : {})
     }
-    const nextFamilyInfo = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberCount: data.memberCount }
+    const nextFamilyInfo = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, expiresTime: data.expiresTime, memberCount: data.memberCount }
     setUserInfo(nextUserInfo)
     setFamilyInfo(nextFamilyInfo)
     userInfo.value = nextUserInfo
@@ -150,7 +154,7 @@ export const useUserStore = defineStore('user', () => {
       expiresTime: null,
       role: 'member'
     }
-    familyInfo.value = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, memberCount: 0 }
+    familyInfo.value = { id: data.id, name: data.name, avatarId: data.avatarId, avatarUrl: data.avatarUrl, expiresTime: data.expiresTime, memberCount: 0 }
     setUserInfo(userInfo.value)
     setFamilyInfo(familyInfo.value)
 
@@ -186,9 +190,41 @@ export const useUserStore = defineStore('user', () => {
     if (!Number.isInteger(data.avatarId) || data.avatarId <= 0 || !data.avatarUrl?.trim()) {
       throw new Error('家庭头像更新响应数据异常')
     }
-    const tempFamilyInfo = { ...familyInfo.value, avatarId: data.avatarId, avatarUrl: data.avatarUrl }
+    const tempFamilyInfo = { ...familyInfo.value, avatarId: data.avatarId, avatarUrl: data.avatarUrl, expiresTime: data.expiresTime ?? null }
     setFamilyInfo(tempFamilyInfo)
     familyInfo.value = tempFamilyInfo
+  }
+
+  // App 恢复缓存后检查两个头像；不依赖任何页面的头像组件是否挂载。
+  const refreshExpiringAvatars = async () => {
+    if (!token.value || userInfo.value.id <= 0 || userInfo.value.familyId <= 0) return
+    const requestToken = token.value
+    const requestUserId = userInfo.value.id
+    const requestFamilyId = userInfo.value.familyId
+    const requestVersion = familyDetailRequestVersion
+    const sameSession = () => token.value === requestToken && userInfo.value.id === requestUserId && userInfo.value.familyId === requestFamilyId && familyDetailRequestVersion === requestVersion
+    const userAvatarId = userInfo.value.avatarId
+    const familyAvatarId = familyInfo.value.avatarId
+    const tasks: Promise<void>[] = []
+
+    if (userAvatarId > 0 && isAvatarUrlExpiring(userInfo.value.expiresTime)) {
+      tasks.push(
+        refreshAvatarUrl(userAvatarId).then((avatar) => {
+          if (avatar && sameSession() && userInfo.value.avatarId === userAvatarId) updateUserAvatar(avatar)
+        })
+      )
+    }
+    if (familyInfo.value.id === requestFamilyId && familyAvatarId > 0 && isAvatarUrlExpiring(familyInfo.value.expiresTime)) {
+      tasks.push(
+        refreshAvatarUrl(familyAvatarId).then((avatar) => {
+          if (avatar && sameSession() && familyInfo.value.id === requestFamilyId && familyInfo.value.avatarId === familyAvatarId) updateFamilyAvatar(avatar)
+        })
+      )
+    }
+    const results = await Promise.allSettled(tasks)
+    results.forEach((result) => {
+      if (result.status === 'rejected') console.error('[Avatar] 前台检查刷新失败:', result.reason)
+    })
   }
 
   // 退出登录
@@ -224,6 +260,7 @@ export const useUserStore = defineStore('user', () => {
       name: '',
       avatarId: 0,
       avatarUrl: '',
+      expiresTime: null,
       memberCount: 0
     }
   }
@@ -245,7 +282,10 @@ export const useUserStore = defineStore('user', () => {
     }
     userInfo.value = cacheUserInfo
     // 新用户尚未加入家庭，或家庭信息尚未缓存，不代表登录失效。
-    familyInfo.value = cacheUserInfo.familyId > 0 && cacheFamilyInfo?.id === cacheUserInfo.familyId ? cacheFamilyInfo : { id: 0, name: '', avatarId: 0, avatarUrl: '', memberCount: 0 }
+    familyInfo.value =
+      cacheUserInfo.familyId > 0 && cacheFamilyInfo?.id === cacheUserInfo.familyId
+        ? { ...cacheFamilyInfo, expiresTime: cacheFamilyInfo.expiresTime ?? null }
+        : { id: 0, name: '', avatarId: 0, avatarUrl: '', expiresTime: null, memberCount: 0 }
     // todo:通过后端验证 Token
     // try {
     //   const userInfo = await getUserProfileApi()
@@ -260,5 +300,20 @@ export const useUserStore = defineStore('user', () => {
     // }
   }
 
-  return { token, userInfo, familyInfo, login, logout, initUserStore, getFamilyDetail, applyJoinedFamily, applyCreatedFamily, changeFamily, updateUserAvatar, updateUserNickname, updateFamilyAvatar }
+  return {
+    token,
+    userInfo,
+    familyInfo,
+    login,
+    logout,
+    initUserStore,
+    getFamilyDetail,
+    applyJoinedFamily,
+    applyCreatedFamily,
+    changeFamily,
+    updateUserAvatar,
+    updateUserNickname,
+    updateFamilyAvatar,
+    refreshExpiringAvatars
+  }
 })
