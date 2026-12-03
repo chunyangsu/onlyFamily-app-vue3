@@ -1,3 +1,7 @@
+export interface FoodOrderQuery {
+  createId: number // 创建人id：为0时获取全部数据
+}
+
 // 食物订单表单
 export interface FoodOrderFormApi {
   dishArr: FoodOrderDishItemApi[]

@@ -98,7 +98,7 @@
                 <view class="pedding-tip">即将开放</view>
               </view>
             </view>
-            <view class="list-item">
+            <view class="list-item" @click="goToMyFoodOrder">
               <view class="item-left">
                 <view class="item-icon w-48rpx h-48rpx">
                   <SuImage name="order.webp" />
@@ -106,8 +106,7 @@
               </view>
               <view class="item-name">我的订单</view>
               <view class="item-arrow">
-                <!-- <wd-icon name="right" :size="18" /> -->
-                <view class="pedding-tip">即将开放</view>
+                <wd-icon name="right" :size="18" />
               </view>
             </view>
           </view>
@@ -163,13 +162,13 @@
                 <view class="pedding-tip">即将开放</view>
               </view>
             </view>
-            <view class="list-item">
+            <view class="list-item" @click="goToAbout">
               <view class="item-left">
                 <view class="item-icon w-48rpx h-48rpx">
                   <SuImage name="about.webp" />
                 </view>
               </view>
-              <view class="item-name" @click="goToAbout">关于唯家</view>
+              <view class="item-name">关于唯家</view>
               <view class="item-arrow">
                 <wd-icon name="right" :size="18" />
               </view>
@@ -279,6 +278,12 @@ const goToMyFamily = () => {
   })
 }
 
+// 跳转"我的订单"页面
+const goToMyFoodOrder = () => {
+  uni.navigateTo({
+    url: '/views/my/myFoodOrder/index'
+  })
+}
 // 跳转"关于唯家"页面
 const goToAbout = () => {
   uni.navigateTo({

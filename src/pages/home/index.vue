@@ -259,8 +259,8 @@ onPullDownRefresh(async () => {
         width: 300rpx;
         height: 300rpx;
         .food-img-item {
-          flex: 0 0 calc(50% - 4rpx);
-          text-align: center;
+          width: 146rpx;
+          height: 146rpx;
           border-radius: 12rpx;
           overflow: hidden;
         }

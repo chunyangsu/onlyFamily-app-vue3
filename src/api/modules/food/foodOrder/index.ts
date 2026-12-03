@@ -1,14 +1,15 @@
 import request from '@/api/service'
-import type { FoodOrderFormApi, FoodOrderItem } from '@/api/modules/food/foodOrder/types'
+import type { FoodOrderQuery, FoodOrderFormApi, FoodOrderItem } from '@/api/modules/food/foodOrder/types'
 
 /**
  * 获取食物订单列表
  * @returns
  */
-export const getFoodOrderListApi = (): Promise<FoodOrderItem[]> => {
+export const getFoodOrderListApi = (query: FoodOrderQuery): Promise<FoodOrderItem[]> => {
   return request<FoodOrderItem[]>({
     url: '/api/foodOrder/getList',
-    method: 'GET'
+    method: 'GET',
+    data: query
   })
 }
 

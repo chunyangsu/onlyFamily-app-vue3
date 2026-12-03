@@ -1,10 +1,11 @@
 <template>
   <view class="su-container food-order">
     <view class="tab-menu">
-      <view class="tab-item active">全部订单</view>
-      <view class="tab-item" @click="viewMyOrder">我的订单</view>
+      <view class="tab-item" :class="{ active: activeTab === 'all' }" @click="switchTab('all')">全部订单</view>
+      <view class="tab-item" :class="{ active: activeTab === 'mine' }" @click="switchTab('mine')">我的订单</view>
     </view>
-    <view v-if="orderList.length > 0" class="order-list">
+    <view v-if="loading" class="no-data">加载中...</view>
+    <view v-else-if="orderList.length > 0" class="order-list">
       <view v-for="item in orderList" :key="item.id" class="order-item">
         <view class="order-header">
           <view class="user-info">
@@ -51,6 +52,7 @@
 
 <script setup lang="ts">
 // 全局属性
+import { useUserStore } from '@/stores/useUserStore'
 // api
 import { getFoodOrderListApi } from '@/api/modules/food/foodOrder'
 // ts
@@ -58,50 +60,45 @@ import type { FoodOrderItem } from '@/api/modules/food/foodOrder/types'
 // utils
 import { parseTime } from '@/utils/time'
 
-const viewMyOrder = () => {
-  uni.showToast({
-    title: '即将开放',
-    icon: 'none'
-  })
-}
-
+const userStore = useUserStore()
 // 订单列表
+const activeTab = ref<'all' | 'mine'>('all')
 const orderList = ref<FoodOrderItem[]>([])
+const loading = ref(false)
+let requestVersion = 0
+
+// 切换订单范围
+const switchTab = (tab: 'all' | 'mine') => {
+  if (activeTab.value === tab) return
+  if (tab === 'mine' && !(userStore.userInfo.id > 0)) {
+    uni.showToast({ title: '请先登录', icon: 'none' })
+    return
+  }
+  activeTab.value = tab
+  getFoodOrderList()
+}
 
 // 获取食物订单列表
 const getFoodOrderList = async () => {
-  getFoodOrderListApi().then((response) => {
-    orderList.value = []
-    response.forEach((item) => {
-      orderList.value.push({
-        id: item.id,
-        code: item.code,
-        progress: item.progress,
-        remark: item.remark,
-        dishArr: [],
-        createUser: {
-          id: item.createUser.id,
-          nickname: item.createUser.nickname,
-          avatarId: item.createUser.avatarId,
-          avatarUrl: item.createUser.avatarUrl,
-          expiresTime: item.createUser.expiresTime
-        },
-        createTime: parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}:{s}')
-      })
-      if (item.dishArr && item.dishArr.length > 0) {
-        item.dishArr.forEach((val) => {
-          orderList.value[orderList.value.length - 1].dishArr.push({
-            id: val.id,
-            name: val.name,
-            mainImageUrl: val.mainImageUrl,
-            price: val.price,
-            num: val.num
-          })
-        })
-      }
-    })
-    // console.log(orderList.value)
-  })
+  const currentRequest = ++requestVersion
+  const query = {
+    createId: activeTab.value === 'mine' ? userStore.userInfo.id : 0
+  }
+  loading.value = true
+  orderList.value = []
+  try {
+    const response = await getFoodOrderListApi(query)
+    if (currentRequest !== requestVersion) return
+    orderList.value = response.map((item) => ({
+      ...item,
+      dishArr: item.dishArr || [],
+      createTime: parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}:{s}')
+    }))
+  } catch (err) {
+    if (currentRequest === requestVersion) console.error('获取食物订单列表失败', err)
+  } finally {
+    if (currentRequest === requestVersion) loading.value = false
+  }
 }
 
 // 页面加载时触发
@@ -132,11 +129,15 @@ onLoad(() => {
       background-color: #f6f2ec;
       padding: 16rpx 0;
       text-align: center;
+      transition:
+        background-color 0.2s,
+        color 0.2s;
     }
 
     .tab-item.active {
       color: #fff;
       background-color: $theme;
+      font-weight: bold;
     }
   }
 

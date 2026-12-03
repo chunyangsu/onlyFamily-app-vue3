@@ -102,6 +102,12 @@
       }
     },
     {
+      "path": "views/my/myFoodOrder/index",
+      "style": {
+        "navigationBarTitleText": "我的订单"
+      }
+    },
+    {
       "path": "views/setting/about/index",
       "style": {
         "navigationBarTitleText": "关于唯家"
