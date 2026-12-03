@@ -60,7 +60,10 @@
     <!-- 订单备注 -->
     <view class="card-item">
       <SuCard title="订单备注">
-        <view class="order-remark">{{ formData.remark }}</view>
+        <view class="order-remark">
+          <view v-if="formData.remark !== ''">{{ formData.remark }}</view>
+          <SuEmpty v-else />
+        </view>
       </SuCard>
     </view>
     <!-- 操作栏 -->
