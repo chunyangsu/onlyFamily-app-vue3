@@ -121,7 +121,7 @@ export const useUserStore = defineStore('user', () => {
     userInfo.value = nextUserInfo
     familyInfo.value = nextFamilyInfo
     try {
-      const members = await getFamilyMemberListApi(data.id)
+      const members = await getFamilyMemberList(data.id)
       if (requestVersion !== familyDetailRequestVersion || token.value !== requestToken || userInfo.value.id !== nextUserInfo.id || userInfo.value.familyId !== data.id) return false
       const member = members.find((item) => item.id === nextUserInfo.id)
       if (!member) return false
@@ -159,12 +159,26 @@ export const useUserStore = defineStore('user', () => {
     setFamilyInfo(familyInfo.value)
 
     await getFamilyDetail(data.id)
-    const members = await getFamilyMemberListApi(data.id)
+    const members = await getFamilyMemberList(data.id)
     const member = members.find((item) => item.id === userInfo.value.id)
     if (member) {
       userInfo.value = { ...userInfo.value, nickname: member.nickname, avatarId: member.avatarId, avatarUrl: member.avatarUrl, expiresTime: member.expiresTime, role: member.role }
       setUserInfo(userInfo.value)
     }
+  }
+
+  // 获取成员列表后同步当前家庭人数及缓存，忽略切换家庭或账号前的旧请求
+  const getFamilyMemberList = async (id: number) => {
+    const requestVersion = familyDetailRequestVersion
+    const requestToken = token.value
+    const requestUserId = userInfo.value.id
+    const members = await getFamilyMemberListApi(id)
+    if (requestVersion === familyDetailRequestVersion && token.value === requestToken && userInfo.value.id === requestUserId && userInfo.value.familyId === id && familyInfo.value.id === id) {
+      const nextFamilyInfo = { ...familyInfo.value, memberCount: members.length }
+      setFamilyInfo(nextFamilyInfo)
+      familyInfo.value = nextFamilyInfo
+    }
+    return members
   }
 
   // 绑定成功后同步头像，保留其他用户信息
@@ -308,6 +322,7 @@ export const useUserStore = defineStore('user', () => {
     logout,
     initUserStore,
     getFamilyDetail,
+    getFamilyMemberList,
     applyJoinedFamily,
     applyCreatedFamily,
     changeFamily,

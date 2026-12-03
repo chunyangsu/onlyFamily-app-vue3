@@ -5,7 +5,7 @@
       <view class="member-list">
         <view v-for="item in list" :key="item.id" class="member-item">
           <view class="item-avatar">
-            <SuAvatar :id="item.avatarId" :src="item.avatarUrl" module="family" />
+            <SuAvatar :id="item.avatarId" :src="item.avatarUrl" />
           </view>
           <view class="item-info">
             <view class="item-name">{{ item.nickname }}</view>
@@ -28,7 +28,6 @@
 <script setup lang="ts">
 // 全局属性
 // api
-import { getFamilyMemberListApi } from '@/api/modules/family'
 // ts
 import type { FamilyMemberItem } from '@/api/modules/family/types'
 import { useUserStore } from '@/stores/useUserStore'
@@ -46,7 +45,7 @@ const getFamilyMemberList = async () => {
     const params = {
       id: userStore.familyInfo.id
     }
-    list.value = await getFamilyMemberListApi(params.id)
+    list.value = await userStore.getFamilyMemberList(params.id)
   }
 }
 
@@ -87,8 +86,8 @@ onPullDownRefresh(async () => {
         align-items: center;
         margin-bottom: 24rpx;
         .item-avatar {
-          width: 120rpx;
-          height: 120rpx;
+          width: 100rpx;
+          height: 100rpx;
           flex-shrink: 0;
         }
         .item-info {
@@ -104,10 +103,10 @@ onPullDownRefresh(async () => {
             font-weight: bold;
           }
           .item-role {
-            margin-left: 24rpx;
+            margin-left: 12rpx;
             .role-item {
-              padding: 6rpx 18rpx 8rpx 18rpx;
-              border-radius: 26rpx;
+              padding: 4rpx 18rpx 6rpx;
+              border-radius: 28rpx;
             }
             .role-admin {
               color: $theme;

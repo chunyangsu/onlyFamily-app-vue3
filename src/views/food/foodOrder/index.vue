@@ -4,7 +4,7 @@
       <view class="tab-item active">全部订单</view>
       <view class="tab-item" @click="viewMyOrder">我的订单</view>
     </view>
-    <view class="order-list">
+    <view v-if="orderList.length > 0" class="order-list">
       <view v-for="item in orderList" :key="item.id" class="order-item">
         <view class="order-header">
           <view class="user-info">
@@ -45,6 +45,7 @@
         </view> -->
       </view>
     </view>
+    <view v-else class="no-data"><SuEmpty /></view>
   </view>
 </template>
 
@@ -260,6 +261,11 @@ onLoad(() => {
         }
       }
     }
+  }
+  .no-data {
+    margin-top: 40rpx;
+    display: flex;
+    justify-content: center;
   }
 }
 </style>

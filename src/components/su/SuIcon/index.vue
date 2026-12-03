@@ -38,5 +38,6 @@ const localSrc = ref('')
 </script>
 
 <style lang="scss" scoped>
-.su-icon {}
+.su-icon {
+}
 </style>

@@ -34,7 +34,7 @@
     <view class="card-item">
       <SuCard title="菜单推荐" icon="cutlery">
         <view class="food-menu">
-          <view class="food-menu-main">
+          <view v-if="dishList.length > 0" class="food-menu-main">
             <view class="left-img">
               <view v-for="item in dishList" :key="item.id" class="food-img-item">
                 <SuImage :src="item.mainImageUrl" />
@@ -45,6 +45,12 @@
                 {{ item.name }}
               </view>
             </view>
+          </view>
+          <view v-else class="no-data">
+            <view class="empty-icon">
+              <SuImage name="foodMenu-empty.webp" />
+            </view>
+            <SuEmpty />
           </view>
           <view class="add-btn" @click="goToFoodMenu">前往点餐</view>
         </view>
@@ -99,7 +105,6 @@ import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 // 全局属性
 import { useUserStore } from '@/stores/useUserStore'
 // api
-import { getFamilyMemberListApi } from '@/api/modules/family'
 import { getDishListApi } from '@/api/modules/food/dish'
 // ts
 import type { FamilyMemberItem } from '@/api/modules/family/types'
@@ -117,16 +122,16 @@ const goToFoodMenu = () => {
 }
 
 // 跳转"账单"页面
-const goToTransaction = () => {
-  uni.switchTab({
-    url: '/pages/transaction/index'
-  })
-}
+// const goToTransaction = () => {
+//   uni.switchTab({
+//     url: '/pages/transaction/index'
+//   })
+// }
 
 const familyMemberList = ref<FamilyMemberItem[]>([])
 // 获取家庭成员列表
 const getFamilyMemberList = async () => {
-  const response = await getFamilyMemberListApi(userStore.familyInfo.id)
+  const response = await userStore.getFamilyMemberList(userStore.familyInfo.id)
   familyMemberList.value = []
   response.forEach((item) => {
     familyMemberList.value.push({
@@ -270,6 +275,15 @@ onPullDownRefresh(async () => {
           line-height: 54rpx;
           font-size: 32rpx;
         }
+      }
+    }
+    .no-data {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      .empty-icon {
+        width: 300rpx;
+        height: 300rpx;
       }
     }
 
