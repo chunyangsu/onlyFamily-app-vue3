@@ -1,11 +1,11 @@
 import request from '@/api/service'
-import type { DishCategoryForm } from '@/api/modules/food/category/types'
+import type { RecipeCategoryForm } from '@/api/modules/kitchen/category/types'
 
 /**
  * 获取菜品分类列表
  * @returns
  */
-export const getDishCategoryListApi = () => {
+export const getRecipeCategoryListApi = () => {
   return request({
     url: '/api/dishCategory/getList',
     method: 'GET'
@@ -17,7 +17,7 @@ export const getDishCategoryListApi = () => {
  *
  * @param data
  */
-export function createDishCategoryApi(data: DishCategoryForm) {
+export function createRecipeCategoryApi(data: RecipeCategoryForm) {
   return request({
     url: '/api/dishCategory/create',
     method: 'POST',

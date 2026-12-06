@@ -2,8 +2,8 @@
  * OSS 上传凭证请求参数
  */
 export interface UploadPolicyRequest {
-  module: 'user' | 'family' | 'food' // 所属业务模块，用于限制对象存储路径
-  moduleType: 'avatar' | 'dish' // 模块类型
+  module: 'user' | 'family' | 'kitchen' // 所属业务模块，用于限制对象存储路径
+  moduleType: 'avatar' | 'recipe' // 模块类型
 }
 
 /**

@@ -59,7 +59,7 @@
 // 全局属性
 import { useUserStore } from '@/stores/useUserStore'
 // api
-import { updateFamilyAvatarApi } from '@/api/modules/family'
+import { updateFamilyAvatarApi, deleteFamilyApi } from '@/api/modules/family'
 // ts
 // utils
 import { getUploadErrorMessage, uploadAttachment } from '@/utils/upload'
@@ -152,6 +152,12 @@ const handleChooseAvatar = async () => {
 // const handleLogout = () => {
 //   userStore.logout()
 // }
+
+// 删除家庭
+const deleteFamily = async (id: number) => {
+  const response = await deleteFamilyApi(id)
+  console.log(response)
+}
 </script>
 
 <style lang="scss" scoped>

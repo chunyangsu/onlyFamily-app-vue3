@@ -11,7 +11,8 @@ import type {
   InvitationDetailRequest,
   InvitationDetailResponse,
   JoinFamilyRequest,
-  JoinFamilyResponse
+  JoinFamilyResponse,
+  DeleteFamilyResponse
 } from '@/api/modules/family/types'
 
 /**
@@ -107,5 +108,16 @@ export function joinFamilyApi(data: JoinFamilyRequest): Promise<JoinFamilyRespon
     url: '/api/family/invitation/join',
     method: 'POST',
     data: data
+  })
+}
+
+/**
+ * 删除家庭
+ * @returns
+ */
+export const deleteFamilyApi = (id: number): Promise<DeleteFamilyResponse> => {
+  return request<DeleteFamilyResponse>({
+    url: '/api/family/delete/' + id,
+    method: 'DELETE'
   })
 }

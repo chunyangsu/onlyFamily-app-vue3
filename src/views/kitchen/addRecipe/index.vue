@@ -1,10 +1,10 @@
 <template>
-  <view class="su-container add-dish">
+  <view class="su-container add-recipe">
     <!-- 表单 -->
     <view class="main">
       <view class="card-item">
         <SuFormItem title="菜品主图" required>
-          <SuUpload v-model="attachmentList" module="food" moduleType="dish" accept="image" />
+          <SuUpload v-model="attachmentList" module="kitchen" moduleType="recipe" accept="image" />
         </SuFormItem>
       </view>
       <view class="card-item">
@@ -44,22 +44,22 @@
       </view>
     </view>
     <!-- 底部按钮 -->
-    <view class="footer" @click="saveData">发布菜品</view>
+    <view class="footer" @click="saveData">确定</view>
   </view>
 </template>
 
 <script setup lang="ts">
 // api
-import { getDishCategoryListApi } from '@/api/modules/food/category'
-import { createDishApi } from '@/api/modules/food/dish'
+import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
+import { createRecipeApi } from '@/api/modules/kitchen/recipe'
 // ts
-import type { DishCategoryItem } from '@/api/modules/food/category/types'
-import type { DishForm } from '@/api/modules/food/dish/types'
+import type { RecipeCategoryItem } from '@/api/modules/kitchen/category/types'
+import type { RecipeForm } from '@/api/modules/kitchen/recipe/types'
 
 const pageProxy = getCurrentInstance()?.proxy as { getOpenerEventChannel?: () => UniApp.EventChannel } | null | undefined
 
 // 表单数据
-const formData = ref<DishForm>({
+const formData = ref<RecipeForm>({
   name: '',
   mainImageId: 0,
   categoryId: 0,
@@ -70,13 +70,13 @@ const formData = ref<DishForm>({
 
 const attachmentList = ref<number[]>([])
 const categoryArr = ref<string[]>(['1'])
-const categoryList = ref<DishCategoryItem[]>([])
+const categoryList = ref<RecipeCategoryItem[]>([])
 
 const show = ref(false)
 
 // 获取菜品分类列表
-const getDishCategoryList = async () => {
-  getDishCategoryListApi().then((res: any) => {
+const getRecipeCategoryList = async () => {
+  getRecipeCategoryListApi().then((res: any) => {
     categoryList.value = []
     res.forEach((item: any) => {
       categoryList.value.push({
@@ -93,11 +93,11 @@ const selectedCategoryLabel = computed(() => {
 
 // const categoryName = ref('')
 // 新建菜品分类
-// const createDishCategory = () => {
+// const createRecipeCategory = () => {
 //   const params = {
 //     name: categoryName.value
 //   }
-//   createDishCategoryApi(params).then((response) => { })
+//   createRecipeCategoryApi(params).then((response) => { })
 // }
 
 // 保存
@@ -121,7 +121,7 @@ const saveData = async () => {
       return
     }
 
-    const tempData: DishForm = {
+    const tempData: RecipeForm = {
       name: formData.value.name,
       mainImageId: attachmentList.value[0],
       categoryId: Number(categoryArr.value[0]),
@@ -129,7 +129,7 @@ const saveData = async () => {
       makeProcess: formData.value.makeProcess,
       price: formData.value.price
     }
-    await createDishApi(tempData)
+    await createRecipeApi(tempData)
     uni.showToast({
       title: '添加成功',
       icon: 'success'
@@ -138,7 +138,7 @@ const saveData = async () => {
     setTimeout(() => {
       // 仅保存成功时通知来源页，来源页在返回显示后刷新列表
       const eventChannel = pageProxy?.getOpenerEventChannel?.()
-      eventChannel?.emit('dishCreated')
+      eventChannel?.emit('recipeCreated')
       // 返回上一页
       uni.navigateBack({
         delta: 1
@@ -152,12 +152,12 @@ const saveData = async () => {
 
 // 页面加载时触发
 onLoad(() => {
-  getDishCategoryList()
+  getRecipeCategoryList()
 })
 </script>
 
 <style lang="scss" scoped>
-.add-dish {
+.add-recipe {
   display: flex;
   flex-direction: column;
   padding: 0 24rpx;

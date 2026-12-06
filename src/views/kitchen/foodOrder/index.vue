@@ -54,9 +54,9 @@
 // 全局属性
 import { useUserStore } from '@/stores/useUserStore'
 // api
-import { getFoodOrderListApi } from '@/api/modules/food/foodOrder'
+import { getFoodOrderListApi } from '@/api/modules/kitchen/foodOrder'
 // ts
-import type { FoodOrderItem } from '@/api/modules/food/foodOrder/types'
+import type { FoodOrderItem } from '@/api/modules/kitchen/foodOrder/types'
 // utils
 import { parseTime } from '@/utils/time'
 

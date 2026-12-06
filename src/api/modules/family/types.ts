@@ -106,3 +106,10 @@ export interface JoinFamilyResponse {
   role: 'admin' | 'member'
   alreadyMember: boolean
 }
+
+/**
+ * 删除家庭
+ */
+export interface DeleteFamilyResponse {
+  id: number
+}

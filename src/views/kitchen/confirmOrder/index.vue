@@ -44,13 +44,13 @@
 
 <script setup lang="ts">
 // api
-import { createFoodOrderApi } from '@/api/modules/food/foodOrder'
+import { createFoodOrderApi } from '@/api/modules/kitchen/foodOrder'
 // ts
-import type { FoodOrderFormApi } from '@/api/modules/food/foodOrder/types'
+import type { FoodOrderFormApi } from '@/api/modules/kitchen/foodOrder/types'
 // utils
 import { decimal } from '@/utils/decimal'
 
-interface FoodOrderDishItem {
+interface FoodOrderRecipeItem {
   id: number // 菜品id
   name: string // 菜品名称
   mainImageUrl: string // 菜品主图url地址
@@ -59,7 +59,7 @@ interface FoodOrderDishItem {
 }
 
 // 订单列表
-const orderList = ref<FoodOrderDishItem[]>([])
+const orderList = ref<FoodOrderRecipeItem[]>([])
 
 const remark = ref('')
 
@@ -91,7 +91,7 @@ const confirmData = async () => {
 // 跳转"下单成功"页面
 const goToOrderPlaced = (id: number) => {
   uni.redirectTo({
-    url: `/views/food/orderPlaced/index?orderId=${encodeURIComponent(id)}`
+    url: `/views/kitchen/orderPlaced/index?orderId=${encodeURIComponent(id)}`
   })
 }
 

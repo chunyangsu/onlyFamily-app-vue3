@@ -28,16 +28,16 @@ const formData = ref({
 // 返回
 const goBack = () => {
   // 清空本次选购，再返回厨房 tab 页
-  uni.$emit('foodMenu:resetCart')
+  uni.$emit('kitchen:resetCart')
   uni.switchTab({
-    url: '/pages/foodMenu/index'
+    url: '/pages/kitchen/index'
   })
 }
 
 // 查看订单
 const viewOrder = () => {
   uni.navigateTo({
-    url: `/views/food/orderDetail/index?id=${encodeURIComponent(formData.value.orderId)}`
+    url: `/views/kitchen/orderDetail/index?id=${encodeURIComponent(formData.value.orderId)}`
   })
 }
 
@@ -51,7 +51,7 @@ onLoad((options) => {
 onShareAppMessage(() => {
   return {
     title: '有人点餐啦，快来看看！',
-    path: `/views/food/orderDetail/index?id=${encodeURIComponent(formData.value.orderId)}`,
+    path: `/views/kitchen/orderDetail/index?id=${encodeURIComponent(formData.value.orderId)}`,
     imageUrl: 'https://only-family-static.oss-cn-shanghai.aliyuncs.com/food-order-share.webp'
   }
 })

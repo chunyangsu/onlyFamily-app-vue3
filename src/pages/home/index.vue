@@ -52,7 +52,7 @@
             </view>
             <SuEmpty />
           </view>
-          <view class="add-btn" @click="goToFoodMenu">前往点餐</view>
+          <view class="add-btn" @click="goToKitchen">前往点餐</view>
         </view>
       </SuCard>
     </view>
@@ -105,7 +105,7 @@ import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 // 全局属性
 import { useUserStore } from '@/stores/useUserStore'
 // api
-import { getDishListApi } from '@/api/modules/food/dish'
+import { getRecipeListApi } from '@/api/modules/kitchen/recipe'
 // ts
 import type { FamilyMemberItem } from '@/api/modules/family/types'
 // utils
@@ -115,9 +115,9 @@ import { getCurrentDate, getCurrentWeekday } from '@/utils/time'
 const userStore = useUserStore()
 
 // 跳转"厨房"页面
-const goToFoodMenu = () => {
+const goToKitchen = () => {
   uni.switchTab({
-    url: '/pages/foodMenu/index'
+    url: '/pages/kitchen/index'
   })
 }
 
@@ -146,20 +146,20 @@ const getFamilyMemberList = async () => {
 }
 
 // 菜品列表字段
-export interface DishItem {
+export interface RecipeItem {
   id: number
   name: string // 名称
   mainImageId: number // 菜品主图id
   mainImageUrl: string // 菜品主图url地址
 }
-const dishList = ref<DishItem[]>([])
+const dishList = ref<RecipeItem[]>([])
 
 // 获取菜品列表
-const getDishList = async () => {
+const getRecipeList = async () => {
   const query = {
     name: ''
   }
-  const response = await getDishListApi(query)
+  const response = await getRecipeListApi(query)
   dishList.value = []
   if (response.list.length > 0) {
     response.list.forEach((item) => {
@@ -175,7 +175,7 @@ const getDishList = async () => {
 
 // 首次进入和下拉刷新共用加载逻辑，两项请求互不影响。
 const loadHomeData = async () => {
-  const results = await Promise.allSettled([getFamilyMemberList(), getDishList()])
+  const results = await Promise.allSettled([getFamilyMemberList(), getRecipeList()])
   results.forEach((result) => {
     if (result.status === 'rejected') console.error('[Home] 加载列表失败:', result.reason)
   })

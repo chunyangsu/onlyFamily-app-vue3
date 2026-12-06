@@ -1,10 +1,10 @@
 // 菜品分类列表字段
-export interface DishCategoryItem {
+export interface RecipeCategoryItem {
   value: string
   label: string // 分类名称
 }
 
 // 菜品分类表单
-export interface DishCategoryForm {
+export interface RecipeCategoryForm {
   name: string // 名称
 }

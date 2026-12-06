@@ -77,9 +77,9 @@
 <script setup lang="ts">
 // 全局属性
 // api
-import { getFoodOrderDetailApi } from '@/api/modules/food/foodOrder'
+import { getFoodOrderDetailApi } from '@/api/modules/kitchen/foodOrder'
 // ts
-import type { FoodOrderItem } from '@/api/modules/food/foodOrder/types'
+import type { FoodOrderItem } from '@/api/modules/kitchen/foodOrder/types'
 // utils
 import { parseTime } from '@/utils/time'
 import { decimal } from '@/utils/decimal'

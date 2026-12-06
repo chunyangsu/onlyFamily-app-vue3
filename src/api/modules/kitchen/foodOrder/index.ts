@@ -1,5 +1,5 @@
 import request from '@/api/service'
-import type { FoodOrderQuery, FoodOrderFormApi, FoodOrderItem } from '@/api/modules/food/foodOrder/types'
+import type { FoodOrderQuery, FoodOrderFormApi, FoodOrderItem } from '@/api/modules/kitchen/foodOrder/types'
 
 /**
  * 获取食物订单列表

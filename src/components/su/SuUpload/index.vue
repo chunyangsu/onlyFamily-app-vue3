@@ -20,11 +20,12 @@ export default {
 <script setup lang="ts">
 import type { UploadFileItem, UploadMethod, UploadSuccessEvent, UploadRemoveEvent } from '@wot-ui/ui/components/wd-upload/types'
 import { getFileMimeType, getUploadErrorMessage, uploadAttachment } from '@/utils/upload'
+import type { UploadPolicyRequest } from '@/api/common/oss/types'
 
 interface Props {
   modelValue: number[]
-  module: 'user' | 'family' | 'food'
-  moduleType: 'avatar' | 'dish'
+  module: UploadPolicyRequest['module']
+  moduleType: UploadPolicyRequest['moduleType']
   accept?: 'image'
 }
 

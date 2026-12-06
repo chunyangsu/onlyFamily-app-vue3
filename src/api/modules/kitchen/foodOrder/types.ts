@@ -4,12 +4,12 @@ export interface FoodOrderQuery {
 
 // 食物订单表单
 export interface FoodOrderFormApi {
-  dishArr: FoodOrderDishItemApi[]
+  dishArr: FoodOrderRecipeItemApi[]
   remark: string // 备注
 }
 
 // 食物订单菜品项
-export interface FoodOrderDishItemApi {
+export interface FoodOrderRecipeItemApi {
   id: number // 菜品id
   num: number // 数量
 }
@@ -20,7 +20,7 @@ export interface FoodOrderItem {
   code: string // 订单编号
   progress: string // 订单进度
   remark: string // 订单备注
-  dishArr: DishItem[]
+  dishArr: RecipeItem[]
   createUser: CreateUser // 创建人信息
   createTime: string // 创建时间
 }
@@ -33,7 +33,7 @@ export interface CreateUser {
   expiresTime: number | null // url地址过期时间
 }
 
-export interface DishItem {
+export interface RecipeItem {
   id: number // 菜品id
   name: string // 菜品名称
   mainImageUrl: string // 菜品主图

@@ -1,9 +1,9 @@
 <template>
-  <view class="su-container food-menu">
+  <view class="su-container kitchen">
     <view class="main">
       <!-- 搜索栏 -->
       <view class="search-bar">
-        <SuSearch v-model="searchQuery.name" placeholder="菜品名称" @search="searchDish" />
+        <SuSearch v-model="searchQuery.name" placeholder="菜品名称" @search="searchRecipe" />
       </view>
       <!-- 顶部菜单栏 -->
       <view class="top-nav">
@@ -25,11 +25,11 @@
           </view>
           <view class="nav-name">订单管理</view>
         </view>
-        <view class="nav-item" @click="goToAddDish">
+        <view class="nav-item" @click="goToAddRecipe">
           <view class="nav-icon">
             <SuImage name="add-dish.webp" />
           </view>
-          <view class="nav-name">添加菜品</view>
+          <view class="nav-name">添加菜谱</view>
         </view>
       </view>
       <view class="order-food">
@@ -46,7 +46,7 @@
           <view class="food-content-header">
             <view class="header-title">
               <view class="title-border" />
-              <view class="title-text">全部菜品</view>
+              <view class="title-text">全部菜单</view>
             </view>
             <view class="header-total">共{{ dishTotal }}道菜</view>
           </view>
@@ -59,16 +59,16 @@
             refresher-enabled
             :refresher-triggered="refreshing"
             @refresherrefresh="onMenuRefresh"
-            @scroll="onDishScroll"
+            @scroll="onRecipeScroll"
             @touchstart="interruptScroll"
           >
-            <view v-if="!dishGroupList.length" class="list-status" @click="retryLoadMenu">
+            <view v-if="!foodMenuList.length" class="list-status" @click="retryLoadMenu">
               {{ loading ? '加载中…' : loadError ? '加载失败，点击重试' : '暂无菜品分类' }}
             </view>
             <view v-else class="group-list">
-              <view v-for="item in dishGroupList" :id="`dish-group-${item.categoryId}`" :key="item.categoryId" class="group-item">
+              <view v-for="item in foodMenuList" :id="`dish-group-${item.categoryId}`" :key="item.categoryId" class="group-item">
                 <view class="group-name">{{ item.categoryName }}</view>
-                <view v-if="!item.dishList.length" class="empty-category">该分类暂无菜品</view>
+                <view v-if="!item.dishList.length" class="empty-category">该分类暂无菜单</view>
                 <view class="dish-list">
                   <view v-for="val in item.dishList" :key="val.id" class="dish-item">
                     <!-- 主图 -->
@@ -105,7 +105,7 @@
             <view class="cart-icon">
               <SuImage name="cart.webp" />
             </view>
-            <view class="dish-num">{{ selectedDishTotal }}</view>
+            <view class="dish-num">{{ selectedRecipeTotal }}</view>
           </view>
           <view class="cart-dish-type">共 {{ cartData.length }} 种菜品</view>
           <view class="cart-price">￥{{ cartPriceTotal }}</view>
@@ -118,18 +118,15 @@
 
 <script setup lang="ts">
 // api
-import { getDishCategoryListApi } from '@/api/modules/food/category'
-import { getDishGroupListApi } from '@/api/modules/food/dish'
+import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
+import { getFoodMenuListApi } from '@/api/modules/kitchen/recipe'
 // ts
-import type { DishCategoryItem } from '@/pages/foodMenu/types'
-import type { DishGroupItem, DishItem } from '@/api/modules/food/dish/types'
+import type { RecipeCategoryItem } from '@/pages/kitchen/types'
+import type { FoodMenuItem, RecipeItem } from '@/api/modules/kitchen/recipe/types'
 import { decimal } from '@/utils/decimal'
 
 // 跳转"随机套餐"页面
 const goTRandom = () => {
-  // uni.navigateTo({
-  //   url: '/views/food/foodOrder/index'
-  // })
   uni.showToast({
     title: '即将开放',
     icon: 'none'
@@ -137,9 +134,6 @@ const goTRandom = () => {
 }
 // 跳转"我的收藏"页面
 const goToMyCollect = () => {
-  // uni.navigateTo({
-  //   url: '/views/food/foodOrder/index'
-  // })
   uni.showToast({
     title: '即将开放',
     icon: 'none'
@@ -148,22 +142,22 @@ const goToMyCollect = () => {
 // 跳转"订单管理"页面
 const goToFoodOrder = () => {
   uni.navigateTo({
-    url: '/views/food/foodOrder/index'
+    url: '/views/kitchen/foodOrder/index'
   })
 }
-// 跳转"添加菜品"页面
-const goToAddDish = () => {
+// 跳转"添加菜谱"页面
+const goToAddRecipe = () => {
   uni.navigateTo({
-    url: '/views/food/addDish/index',
+    url: '/views/kitchen/addRecipe/index',
     events: {
-      dishCreated: () => {
+      recipeCreated: () => {
         menuReloadPending = true
       }
     }
   })
 }
 
-interface FoodOrderDishItem {
+interface FoodOrderRecipeItem {
   id: number // 菜品id
   name: string // 菜品名称
   mainImageUrl: string // 菜品主图url地址
@@ -180,7 +174,7 @@ const goToConfirmOrder = () => {
     })
     return
   }
-  const tempArr: FoodOrderDishItem[] = []
+  const tempArr: FoodOrderRecipeItem[] = []
   cartData.value.forEach((item) => {
     tempArr.push({
       id: item.id,
@@ -191,7 +185,7 @@ const goToConfirmOrder = () => {
     })
   })
   uni.navigateTo({
-    url: '/views/food/confirmOrder/index',
+    url: '/views/kitchen/confirmOrder/index',
     success(res) {
       res.eventChannel.emit('cartData', tempArr)
     }
@@ -203,7 +197,7 @@ const searchQuery = ref({
 })
 
 // 搜索菜品
-const searchDish = () => {
+const searchRecipe = () => {
   console.log(searchQuery.value.name)
   uni.showToast({
     title: '正在开发，敬请期待',
@@ -214,9 +208,9 @@ const searchDish = () => {
 // 当前高亮分类，空列表时不选中
 const activedCategory = ref<number | null>(null)
 // 分类列表
-const categoryList = ref<DishCategoryItem[]>([])
-// 菜品分组列表
-const dishGroupList = ref<DishGroupItem[]>([])
+const categoryList = ref<RecipeCategoryItem[]>([])
+// 菜单列表
+const foodMenuList = ref<FoodMenuItem[]>([])
 // 全部菜品数量
 const dishTotal = ref(0)
 // 首次加载及失败提示
@@ -247,12 +241,12 @@ interface LayoutRect {
 let groupPositions: CategoryPosition[] = []
 let categoryPositions: CategoryPosition[] = []
 // 滚动事件反馈的实际位置
-let actualDishTop = 0
+let actualRecipeTop = 0
 let actualCategoryTop = 0
 // 左侧滚动区域的可视高度
 let categoryViewportHeight = 0
 // 右侧最大滚动位置，恢复位置时防止越界
-let maxDishTop = 0
+let maxRecipeTop = 0
 // 当前程序滚动目标，避免动画途中的高亮闪跳
 let scrollTarget: number | null = null
 // 操作序号，过期的异步定位不再生效
@@ -312,21 +306,21 @@ const onCategoryScroll = (event: { detail: { scrollTop: number } }) => {
 }
 
 // 用户滚动时联动分类，程序滚动时保持目标分类高亮
-const onDishScroll = (event: { detail: { scrollTop: number } }) => {
-  actualDishTop = Math.max(0, event.detail.scrollTop)
+const onRecipeScroll = (event: { detail: { scrollTop: number } }) => {
+  actualRecipeTop = Math.max(0, event.detail.scrollTop)
   if (scrollTarget !== null) {
-    if (dishScrollTop.value !== scrollTarget || Math.abs(actualDishTop - scrollTarget) > 2) return
+    if (dishScrollTop.value !== scrollTarget || Math.abs(actualRecipeTop - scrollTarget) > 2) return
     clearScrollTarget()
   }
-  syncActiveCategory(actualDishTop)
+  syncActiveCategory(actualRecipeTop)
 }
 
 // 用户触摸时接管滚动，取消未完成的定位
 const interruptScroll = () => {
   scrollVersion++
   clearScrollTarget()
-  dishScrollTop.value = actualDishTop
-  syncActiveCategory(actualDishTop)
+  dishScrollTop.value = actualRecipeTop
+  syncActiveCategory(actualRecipeTop)
 }
 
 // 批量测量相对内容起点的偏移，滚动过程中不查询节点
@@ -345,11 +339,11 @@ const measureLayout = async () => {
     query.exec((result) => {
       if (version !== layoutVersion || !pageVisible || disposed) return resolve(false)
       const [viewport, content, groups, leftViewport, leftContent, categories] = result as [LayoutRect | null, LayoutRect | null, LayoutRect[], LayoutRect | null, LayoutRect | null, LayoutRect[]]
-      if (!viewport?.height || !content || !leftViewport || !leftContent || groups.length !== dishGroupList.value.length || !groups.length || categories.length !== categoryList.value.length)
+      if (!viewport?.height || !content || !leftViewport || !leftContent || groups.length !== foodMenuList.value.length || !groups.length || categories.length !== categoryList.value.length)
         return resolve(false)
       categoryViewportHeight = leftViewport.height
       groupPositions = groups.map((rect, index) => ({
-        id: dishGroupList.value[index].categoryId,
+        id: foodMenuList.value[index].categoryId,
         top: Math.max(0, rect.top - content.top),
         height: rect.height
       }))
@@ -360,7 +354,7 @@ const measureLayout = async () => {
       }))
       tailHeight.value = Math.max(0, Math.ceil(viewport.height - groups[groups.length - 1].height))
       const lastGroup = groupPositions[groupPositions.length - 1]
-      maxDishTop = Math.max(0, lastGroup.top + lastGroup.height + tailHeight.value - viewport.height)
+      maxRecipeTop = Math.max(0, lastGroup.top + lastGroup.height + tailHeight.value - viewport.height)
       resolve(true)
     })
   })
@@ -368,21 +362,21 @@ const measureLayout = async () => {
 
 // 缓出动画逐帧定位，可随时切换目标或由手势打断
 const scrollToPosition = async (top: number, animated: boolean) => {
-  top = Math.max(0, Math.min(top, maxDishTop))
+  top = Math.max(0, Math.min(top, maxRecipeTop))
   const version = ++scrollVersion
   clearScrollTarget()
   scrollTarget = top
-  dishScrollTop.value = actualDishTop
+  dishScrollTop.value = actualRecipeTop
   await nextTick()
   if (version !== scrollVersion || !pageVisible || disposed) return
-  if (!animated || Math.abs(actualDishTop - top) <= 2) {
+  if (!animated || Math.abs(actualRecipeTop - top) <= 2) {
     dishScrollTop.value = top
-    actualDishTop = top
+    actualRecipeTop = top
     clearScrollTarget()
     syncActiveCategory(top)
     return
   }
-  const startTop = actualDishTop
+  const startTop = actualRecipeTop
   const startedAt = Date.now()
   const duration = Math.min(460, 240 + Math.abs(top - startTop) * 0.08)
   // 三次缓出让起步轻快、接近目标时自然减速
@@ -396,7 +390,7 @@ const scrollToPosition = async (top: number, animated: boolean) => {
       // 缺少最终滚动事件时，兜底解除高亮锁定
       scrollTimer = setTimeout(() => {
         clearScrollTarget()
-        syncActiveCategory(actualDishTop)
+        syncActiveCategory(actualRecipeTop)
       }, 500)
     }
   }
@@ -419,7 +413,7 @@ const selectCategory = async (id: number) => {
 const refreshLayout = async () => {
   const activeId = activedCategory.value
   const previous = groupPositions.find((item) => item.id === activeId)
-  const offset = previous ? Math.max(0, actualDishTop - previous.top) : 0
+  const offset = previous ? Math.max(0, actualRecipeTop - previous.top) : 0
   interruptScroll()
   const version = scrollVersion
   if (!(await measureLayout()) || version !== scrollVersion) return
@@ -442,24 +436,24 @@ const loadMenu = async () => {
   loading.value = true
   loadError.value = false
   try {
-    const categories = (await getDishCategoryListApi()) as DishCategoryItem[]
-    const response = categories.length ? await getDishGroupListApi({ name: searchQuery.value.name, categoryIds: categories.map((item) => item.id).join() }) : { list: [], total: 0 }
+    const categories = (await getRecipeCategoryListApi()) as RecipeCategoryItem[]
+    const response = categories.length ? await getFoodMenuListApi({ name: searchQuery.value.name, categoryIds: categories.map((item) => item.id).join() }) : { list: [], total: 0 }
     if (disposed) return
     const groups = new Map(response.list.map((item) => [item.categoryId, item]))
-    const previousDishes = new Map(dishGroupList.value.flatMap((item) => item.dishList).map((item) => [item.id, item]))
+    const previousRecipees = new Map(foodMenuList.value.flatMap((item) => item.dishList).map((item) => [item.id, item]))
     const activeId = activedCategory.value
     const previous = groupPositions.find((item) => item.id === activeId)
-    const offset = previous && categories.some((item) => item.id === activeId) ? Math.max(0, actualDishTop - previous.top) : 0
+    const offset = previous && categories.some((item) => item.id === activeId) ? Math.max(0, actualRecipeTop - previous.top) : 0
     interruptScroll()
     const version = scrollVersion
     categoryList.value = categories.map((item) => ({ id: item.id, name: item.name }))
-    dishGroupList.value = categories.map((item) => ({
+    foodMenuList.value = categories.map((item) => ({
       categoryId: item.id,
       categoryName: item.name,
       dishList: (groups.get(item.id)?.dishList ?? []).map((dish) => ({
         ...dish,
         saleNum: dish.saleNum ?? 0,
-        cartNum: previousDishes.get(dish.id)?.cartNum ?? 0
+        cartNum: previousRecipees.get(dish.id)?.cartNum ?? 0
       }))
     }))
     dishTotal.value = response.total
@@ -468,9 +462,9 @@ const loadMenu = async () => {
     categoryPositions = []
     tailHeight.value = 0
     if (!categories.length) {
-      actualDishTop = 0
+      actualRecipeTop = 0
       actualCategoryTop = 0
-      maxDishTop = 0
+      maxRecipeTop = 0
       dishScrollTop.value = 0
       categoryScrollTop.value = 0
     } else if ((await measureLayout()) && version === scrollVersion) {
@@ -516,7 +510,7 @@ const onMenuRefresh = async () => {
 
 // 清空选购数量，购物车、已选数量和总价会自动重新计算
 const resetCart = () => {
-  dishGroupList.value.forEach((group) => {
+  foodMenuList.value.forEach((group) => {
     group.dishList.forEach((dish) => {
       dish.cartNum = 0
     })
@@ -524,9 +518,9 @@ const resetCart = () => {
 }
 
 // 已选菜品数量的总计
-const selectedDishTotal = computed(() => {
+const selectedRecipeTotal = computed(() => {
   let total = 0
-  dishGroupList.value.forEach((item) => {
+  foodMenuList.value.forEach((item) => {
     if (item.dishList.length > 0) {
       item.dishList.forEach((val) => {
         if (val.cartNum > 0) {
@@ -540,8 +534,8 @@ const selectedDishTotal = computed(() => {
 
 // 购物车数据(已选菜品)
 const cartData = computed(() => {
-  let tempArr: DishItem[] = []
-  dishGroupList.value.forEach((item) => {
+  let tempArr: RecipeItem[] = []
+  foodMenuList.value.forEach((item) => {
     if (item.dishList.length > 0) {
       item.dishList.forEach((val) => {
         if (val.cartNum > 0) {
@@ -562,7 +556,7 @@ const cartPriceTotal = computed(() => {
 
 // 页面实例首次加载时请求，切换 tab 或从其他页面返回不重复请求
 onLoad(() => {
-  uni.$on('foodMenu:resetCart', resetCart)
+  uni.$on('kitchen:resetCart', resetCart)
   void loadMenu()
 })
 
@@ -590,7 +584,7 @@ onHide(() => {
 // 监听屏幕尺寸变化，卸载时释放资源
 uni.onWindowResize(onMenuResize)
 onUnload(() => {
-  uni.$off('foodMenu:resetCart', resetCart)
+  uni.$off('kitchen:resetCart', resetCart)
   disposed = true
   pageVisible = false
   scrollVersion++
@@ -602,7 +596,7 @@ onUnload(() => {
 </script>
 
 <style lang="scss" scoped>
-.food-menu {
+.kitchen {
   // 脱离文档流，避免页面容器被内容撑出滚动条
   position: fixed;
   top: 0;
