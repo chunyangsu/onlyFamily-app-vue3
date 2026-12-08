@@ -22,9 +22,9 @@
       }
     },
     {
-      "path": "views/kitchen/addRecipe/index",
+      "path": "views/kitchen/recipeManage/index",
       "style": {
-        "navigationBarTitleText": "添加菜谱"
+        "navigationBarTitleText": "菜谱管理"
       }
     },
     {

@@ -6,6 +6,8 @@
       :upload-method="customUpload"
       :accept="accept"
       :success-status="[200, 201, 204]"
+      :limit="1"
+      reupload
       @success="handleSuccess"
       @remove="handleRemove"
     />
@@ -24,6 +26,7 @@ import type { UploadPolicyRequest } from '@/api/common/oss/types'
 
 interface Props {
   modelValue: number[]
+  data?: any[] // 外部传入的附件数据
   module: UploadPolicyRequest['module']
   moduleType: UploadPolicyRequest['moduleType']
   accept?: 'image'
@@ -31,6 +34,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: () => [],
+  data: () => [],
   accept: 'image'
 })
 
@@ -40,7 +44,7 @@ const emit = defineEmits<{
 }>()
 
 interface AttachmentItem extends UploadFileItem {
-  // 上传中、失败的文件尚无附件 ID。
+  // 上传中、失败的文件尚无附件 ID
   id?: number
 }
 const attachmentList = ref<AttachmentItem[]>([])
@@ -91,6 +95,25 @@ const handleRemove = (event: UploadRemoveEvent) => {
   // 删除后同步父组件的附件 ID，不对删除操作发出 upload-success。
   emit('update:modelValue', getAttachmentIds(attachmentList.value.filter((file) => file.uid !== event.file.uid)))
 }
+
+watch(
+  () => [props.data] as const,
+  () => {
+    if (props.data && props.data.length > 0) {
+      attachmentList.value = []
+      props.data.forEach((item, index) => {
+        attachmentList.value.push({
+          uid: index,
+          id: item.id,
+          name: `${item.id}.image`,
+          url: item.url,
+          status: 'success'
+        })
+      })
+    }
+  },
+  { immediate: true, deep: true }
+)
 </script>
 
 <style lang="scss" scoped>

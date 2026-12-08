@@ -20,3 +20,11 @@ interface $PageResult<T> {
   list: T // 数据列表
   total: number // 数据总数
 }
+
+/**
+ * 页面属性
+ */
+interface $Page {
+  type: 'create' | 'edit' | ''
+  title: string
+}

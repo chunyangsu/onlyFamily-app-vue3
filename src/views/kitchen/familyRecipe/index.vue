@@ -11,7 +11,17 @@
         </view>
       </view>
     </scroll-view>
-    <scroll-view class="recipe-list" scroll-y :scroll-top="recipeScrollTop" :show-scrollbar="false" @scroll="onRecipeScroll" @scrolltolower="loadMoreRecipes">
+    <scroll-view
+      class="recipe-list"
+      scroll-y
+      :scroll-top="recipeScrollTop"
+      :show-scrollbar="false"
+      refresher-enabled
+      :refresher-triggered="refreshing"
+      @refresherrefresh="onRecipeRefresh"
+      @scroll="onRecipeScroll"
+      @scrolltolower="loadMoreRecipes"
+    >
       <view v-for="item in recipeList" :key="item.id" class="recipe-item">
         <!-- 主图 -->
         <view class="recipe-img">
@@ -22,7 +32,7 @@
           <view class="recipe-name">{{ item.name }}</view>
           <view class="btn-bar">
             <view class="btn-delete btn-item" @click="deleteRecipe(item.id)">删除</view>
-            <view class="btn-edit btn-item">编辑</view>
+            <view class="btn-edit btn-item" @click="goToRecipeManage(item.id)">编辑</view>
           </view>
         </view>
       </view>
@@ -82,12 +92,14 @@ const recipeList = ref<RecipeItem[]>([])
 const recipeScrollTop = ref(0)
 let lastScrollTop = 0
 const loading = ref(false)
+const refreshing = ref(false)
 const loadError = ref(false)
 const hasMore = ref(true)
 const pageSize = 20
 let page = 0
 let requestId = 0
 let disposed = false
+let recipeReloadPending = false
 const deleting = ref(false)
 
 // 获取菜谱列表
@@ -145,7 +157,43 @@ const onRecipeScroll = (event: { detail: { scrollTop: number } }) => {
 }
 
 const loadMoreRecipes = () => {
-  if (!loadError.value) getRecipeList(true)
+  if (!loadError.value && !refreshing.value) getRecipeList(true)
+}
+
+// 编辑、删除及下拉刷新都从当前分类的第一页重新加载。
+const refreshRecipeList = async () => {
+  if (disposed) return
+  recipeScrollTop.value = lastScrollTop
+  await nextTick()
+  if (disposed) return
+  recipeScrollTop.value = 0
+  lastScrollTop = 0
+  await getRecipeList()
+}
+
+const onRecipeRefresh = async () => {
+  if (refreshing.value || disposed) return
+  refreshing.value = true
+  try {
+    await refreshRecipeList()
+  } finally {
+    refreshing.value = false
+  }
+}
+
+// 跳转"编辑菜谱"页面
+const goToRecipeManage = (id: number) => {
+  uni.navigateTo({
+    url: `/views/kitchen/recipeManage/index?id=${id}`,
+    events: {
+      recipeUpdated: () => {
+        if (disposed) return
+        recipeReloadPending = true
+        // 转发给厨房首页，返回厨房时同步菜单及购物车中的菜谱信息。
+        pageProxy?.getOpenerEventChannel?.()?.emit('recipeUpdated')
+      }
+    }
+  })
 }
 
 // 删除菜谱
@@ -167,11 +215,7 @@ const deleteRecipe = async (id: number) => {
     eventChannel?.emit('recipeDeleted')
     if (disposed) return
     uni.showToast({ title: '删除成功', icon: 'success' })
-    recipeScrollTop.value = lastScrollTop
-    await nextTick()
-    recipeScrollTop.value = 0
-    lastScrollTop = 0
-    await getRecipeList()
+    await refreshRecipeList()
   } catch (error) {
     console.error('删除菜谱失败', error)
     if (disposed) return
@@ -188,6 +232,12 @@ const deleteRecipe = async (id: number) => {
 onLoad(() => {
   getRecipeCategoryList()
   getRecipeList()
+})
+
+onShow(() => {
+  if (!recipeReloadPending || disposed) return
+  recipeReloadPending = false
+  void refreshRecipeList()
 })
 
 onUnload(() => {

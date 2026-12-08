@@ -45,12 +45,29 @@ export interface DishItem {
 
 // 菜谱表单
 export interface RecipeForm {
+  id: number
   name: string // 名称
   mainImageId: number // 菜品主图id
   categoryId: number // 分类id
   introduction: string // 介绍
   makeProcess: string // 制作过程
   price: string // 价格
+}
+
+/**
+ * 菜谱详情
+ */
+export interface RecipeDetailResponse {
+  id: number
+  name: string
+  mainImageId: number
+  mainImageUrl: string
+  categoryId: number
+  categoryName: string
+  introduction: string
+  makeProcess: string
+  isPublish: boolean
+  price: string
 }
 
 /**

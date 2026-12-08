@@ -25,7 +25,7 @@
           </view>
           <view class="nav-name">我的收藏</view>
         </view>
-        <view class="nav-item" @click="goToAddRecipe">
+        <view class="nav-item" @click="goToRecipeManage">
           <view class="nav-icon">
             <SuImage name="add-dish.webp" />
           </view>
@@ -130,6 +130,10 @@ const goToFamilyRecipe = () => {
   uni.navigateTo({
     url: '/views/kitchen/familyRecipe/index',
     events: {
+      recipeUpdated: () => {
+        menuReloadPending = true
+        reloadMenuIfNeeded()
+      },
       recipeDeleted: () => {
         menuReloadPending = true
         reloadMenuIfNeeded()
@@ -151,9 +155,9 @@ const goToFoodOrder = () => {
   })
 }
 // 跳转"添加菜谱"页面
-const goToAddRecipe = () => {
+const goToRecipeManage = () => {
   uni.navigateTo({
-    url: '/views/kitchen/addRecipe/index',
+    url: '/views/kitchen/recipeManage/index',
     events: {
       recipeCreated: () => {
         menuReloadPending = true
@@ -267,7 +271,7 @@ let animationTimer: ReturnType<typeof setTimeout> | undefined
 let pageReady = false
 let pageVisible = false
 let disposed = false
-// 添加或删除成功后等待页面重新显示，再刷新列表
+// 添加、编辑或删除成功后等待页面重新显示，再刷新列表
 let menuReloadPending = false
 
 // 清除定位状态，恢复滚动高亮联动
@@ -565,7 +569,7 @@ onLoad(() => {
   void loadMenu()
 })
 
-// 普通返回只恢复布局；添加或删除成功返回时刷新一次
+// 普通返回只恢复布局；添加、编辑或删除成功返回时刷新一次
 onShow(() => {
   pageVisible = true
   reloadMenuIfNeeded()
