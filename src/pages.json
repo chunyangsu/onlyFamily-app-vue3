@@ -52,6 +52,13 @@
       }
     },
     {
+      "path": "views/kitchen/familyRecipe/index",
+      "style": {
+        "navigationBarTitleText": "家庭菜谱",
+        "disableScroll": true // 仅菜谱列表区域滚动
+      }
+    },
+    {
       "path": "pages/transaction/index",
       "style": {
         "navigationBarTitleText": "账单"
@@ -99,6 +106,12 @@
       "path": "views/family/joinFamily/index",
       "style": {
         "navigationBarTitleText": "加入我们"
+      }
+    },
+    {
+      "path": "views/my/myRecipe/index",
+      "style": {
+        "navigationBarTitleText": "我的菜谱"
       }
     },
     {

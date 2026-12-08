@@ -4,7 +4,7 @@
     <view class="family">
       <view class="family-content">
         <view class="family-date">{{ getCurrentDate() + ' · ' + getCurrentWeekday() }}</view>
-        <view class="family-title">您好，欢迎回家！</view>
+        <view class="family-title">{{ userStore.userInfo.nickname + '，欢迎回家！' }}</view>
         <view class="family-name">
           <view>{{ userStore.familyInfo.name }}</view>
           <view class="m-l-8rpx"><wd-icon name="caret-down" size="26px" color="#feae39" /></view>
@@ -34,14 +34,14 @@
     <view class="card-item">
       <SuCard title="菜单推荐" icon="cutlery">
         <view class="food-menu">
-          <view v-if="dishList.length > 0" class="food-menu-main">
+          <view v-if="recipeList.length > 0" class="food-menu-main">
             <view class="left-img">
-              <view v-for="item in dishList" :key="item.id" class="food-img-item">
+              <view v-for="item in recipeList" :key="item.id" class="food-img-item">
                 <SuImage :src="item.mainImageUrl" />
               </view>
             </view>
             <view class="right-content">
-              <view v-for="item in dishList" :key="item.id" class="dish-item">
+              <view v-for="item in recipeList" :key="item.id" class="dish-item">
                 {{ item.name }}
               </view>
             </view>
@@ -89,7 +89,7 @@
               <SuAvatar :id="userStore.userInfo.avatarId" :src="userStore.userInfo.avatarUrl" :expires-time="userStore.userInfo.expiresTime" @refresh="userStore.updateUserAvatar" />
             </view>
             <view class="header-info">
-              <view class="user-name">妈妈</view>
+              <view class="user-name">{{ userStore.userInfo.nickname }}</view>
               <view class="time">今天 08:30</view>
             </view>
           </view>
@@ -145,25 +145,26 @@ const getFamilyMemberList = async () => {
   })
 }
 
-// 菜品列表字段
+// 菜谱列表字段
 export interface RecipeItem {
   id: number
   name: string // 名称
   mainImageId: number // 菜品主图id
   mainImageUrl: string // 菜品主图url地址
 }
-const dishList = ref<RecipeItem[]>([])
+const recipeList = ref<RecipeItem[]>([])
 
-// 获取菜品列表
+// 获取菜谱列表
 const getRecipeList = async () => {
   const query = {
+    createId: 0,
     name: ''
   }
   const response = await getRecipeListApi(query)
-  dishList.value = []
+  recipeList.value = []
   if (response.list.length > 0) {
     response.list.forEach((item) => {
-      dishList.value.push({
+      recipeList.value.push({
         id: item.id,
         name: item.name,
         mainImageId: item.mainImageId,
@@ -213,7 +214,7 @@ onPullDownRefresh(async () => {
 
       .family-title {
         color: $textDark;
-        font-size: 48rpx;
+        font-size: 36rpx;
         font-weight: bold;
       }
 

@@ -21,11 +21,11 @@
 
 <script setup lang="ts">
 // 全局属性
+import { useUserStore } from '@/stores/useUserStore'
 // api
 import { getFamilyListApi } from '@/api/modules/family'
 // ts
 import type { FamilyItem } from '@/api/modules/family/types'
-import { useUserStore } from '@/stores/useUserStore'
 // utils
 
 const userStore = useUserStore()

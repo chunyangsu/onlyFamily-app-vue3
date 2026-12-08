@@ -20,7 +20,7 @@ export interface FoodOrderItem {
   code: string // 订单编号
   progress: string // 订单进度
   remark: string // 订单备注
-  dishArr: RecipeItem[]
+  dishArr: DishItem[]
   createUser: CreateUser // 创建人信息
   createTime: string // 创建时间
 }
@@ -33,7 +33,7 @@ export interface CreateUser {
   expiresTime: number | null // url地址过期时间
 }
 
-export interface RecipeItem {
+export interface DishItem {
   id: number // 菜品id
   name: string // 菜品名称
   mainImageUrl: string // 菜品主图

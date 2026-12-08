@@ -7,23 +7,23 @@
       </view>
       <!-- 顶部菜单栏 -->
       <view class="top-nav">
-        <view class="nav-item" @click="goTRandom">
+        <view class="nav-item" @click="goToFamilyRecipe">
           <view class="nav-icon">
-            <SuImage name="random-meal.webp" />
+            <SuImage name="family-recipe.webp" />
           </view>
-          <view class="nav-name">随机套餐</view>
-        </view>
-        <view class="nav-item" @click="goToMyCollect">
-          <view class="nav-icon">
-            <SuImage name="favorites.webp" />
-          </view>
-          <view class="nav-name">我的收藏</view>
+          <view class="nav-name">家庭菜谱</view>
         </view>
         <view class="nav-item" @click="goToFoodOrder">
           <view class="nav-icon">
             <SuImage name="order-manage.webp" />
           </view>
           <view class="nav-name">订单管理</view>
+        </view>
+        <view class="nav-item" @click="goToMyCollect">
+          <view class="nav-icon">
+            <SuImage name="favorites.webp" />
+          </view>
+          <view class="nav-name">我的收藏</view>
         </view>
         <view class="nav-item" @click="goToAddRecipe">
           <view class="nav-icon">
@@ -122,14 +122,13 @@ import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
 import { getFoodMenuListApi } from '@/api/modules/kitchen/recipe'
 // ts
 import type { RecipeCategoryItem } from '@/pages/kitchen/types'
-import type { FoodMenuItem, RecipeItem } from '@/api/modules/kitchen/recipe/types'
+import type { FoodMenuItem, DishItem } from '@/api/modules/kitchen/recipe/types'
 import { decimal } from '@/utils/decimal'
 
-// 跳转"随机套餐"页面
-const goTRandom = () => {
-  uni.showToast({
-    title: '即将开放',
-    icon: 'none'
+// 跳转"家庭菜谱"页面
+const goToFamilyRecipe = () => {
+  uni.navigateTo({
+    url: '/views/kitchen/familyRecipe/index'
   })
 }
 // 跳转"我的收藏"页面
@@ -534,7 +533,7 @@ const selectedRecipeTotal = computed(() => {
 
 // 购物车数据(已选菜品)
 const cartData = computed(() => {
-  let tempArr: RecipeItem[] = []
+  let tempArr: DishItem[] = []
   foodMenuList.value.forEach((item) => {
     if (item.dishList.length > 0) {
       item.dishList.forEach((val) => {

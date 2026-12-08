@@ -1,17 +1,22 @@
-// 菜品查询参数
+// 菜谱查询参数
 export interface RecipeQuery {
-  name: string // 菜品名称
+  page?: number // 页码
+  pageSize?: number // 每页条数
+  createId: number // 创建人id：为0时获取全部数据
+  name: string // 名称
+  categoryIds?: string // 所属分类，不传时获取全部分类
 }
 
-// 菜品列表字段
+// 菜谱列表字段
 export interface RecipeItem {
   id: number
   name: string // 名称
   mainImageId: number // 菜品主图id
   mainImageUrl: string // 菜品主图url地址
-  price: string // 价格
-  saleNum: number // 销量
-  cartNum: number // 购物车数量(临时暂存)
+  categoryId: number // 分类id
+  categoryName: string // 分类名称
+  introduction: string // 介绍
+  makeProcess: string // 制作过程
 }
 
 // 菜单查询参数
@@ -24,7 +29,18 @@ export interface FoodMenuQuery {
 export interface FoodMenuItem {
   categoryId: number
   categoryName: string
-  dishList: RecipeItem[]
+  dishList: DishItem[]
+}
+
+// 菜谱列表字段
+export interface DishItem {
+  id: number
+  name: string // 名称
+  mainImageId: number // 菜品主图id
+  mainImageUrl: string // 菜品主图url地址
+  price: string // 价格
+  saleNum: number // 销量
+  cartNum: number // 购物车数量(临时暂存)
 }
 
 // 菜谱表单

@@ -74,7 +74,7 @@
       <view class="card-item">
         <SuCard title="我的管理">
           <view class="manage">
-            <view class="list-item">
+            <view class="list-item" @click="goToMyRecipe">
               <view class="item-left">
                 <view class="item-icon w-48rpx h-48rpx">
                   <SuImage name="chef-hat.webp" />
@@ -82,8 +82,18 @@
               </view>
               <view class="item-name">我的菜谱</view>
               <view class="item-arrow">
-                <!-- <wd-icon name="right" :size="18" /> -->
-                <view class="pedding-tip">即将开放</view>
+                <wd-icon name="right" :size="18" />
+              </view>
+            </view>
+            <view class="list-item" @click="goToMyFoodOrder">
+              <view class="item-left">
+                <view class="item-icon w-48rpx h-48rpx">
+                  <SuImage name="order.webp" />
+                </view>
+              </view>
+              <view class="item-name">我的订单</view>
+              <view class="item-arrow">
+                <wd-icon name="right" :size="18" />
               </view>
             </view>
             <view class="list-item">
@@ -96,17 +106,6 @@
               <view class="item-arrow">
                 <!-- <wd-icon name="right" :size="18" /> -->
                 <view class="pedding-tip">即将开放</view>
-              </view>
-            </view>
-            <view class="list-item" @click="goToMyFoodOrder">
-              <view class="item-left">
-                <view class="item-icon w-48rpx h-48rpx">
-                  <SuImage name="order.webp" />
-                </view>
-              </view>
-              <view class="item-name">我的订单</view>
-              <view class="item-arrow">
-                <wd-icon name="right" :size="18" />
               </view>
             </view>
           </view>
@@ -278,6 +277,12 @@ const goToMyFamily = () => {
   })
 }
 
+// 跳转"我的菜谱"页面
+const goToMyRecipe = () => {
+  uni.navigateTo({
+    url: '/views/my/myRecipe/index'
+  })
+}
 // 跳转"我的订单"页面
 const goToMyFoodOrder = () => {
   uni.navigateTo({

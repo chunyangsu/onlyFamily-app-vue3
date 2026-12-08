@@ -74,7 +74,7 @@ const categoryList = ref<RecipeCategoryItem[]>([])
 
 const show = ref(false)
 
-// 获取菜品分类列表
+// 获取菜谱分类列表
 const getRecipeCategoryList = async () => {
   getRecipeCategoryListApi().then((res: any) => {
     categoryList.value = []
