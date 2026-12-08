@@ -20,9 +20,10 @@
         <!-- 详情信息 -->
         <view class="recipe-content">
           <view class="recipe-name">{{ item.name }}</view>
-        </view>
-        <view class="arrow">
-          <wd-icon name="right" :size="20" />
+          <view class="btn-bar">
+            <view class="btn-delete btn-item" @click="deleteRecipe(item.id)">删除</view>
+            <view class="btn-edit btn-item">编辑</view>
+          </view>
         </view>
       </view>
       <view v-if="loading" class="list-tip">加载中...</view>
@@ -37,10 +38,12 @@
 // 全局属性
 // api
 import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
-import { getRecipeListApi } from '@/api/modules/kitchen/recipe'
+import { getRecipeListApi, deleteRecipeApi } from '@/api/modules/kitchen/recipe'
 // ts
 import type { RecipeItem } from '@/api/modules/kitchen/recipe/types'
 // utils
+
+const pageProxy = getCurrentInstance()?.proxy as { getOpenerEventChannel?: () => UniApp.EventChannel } | null | undefined
 
 const searchQuery = ref({
   name: ''
@@ -84,9 +87,12 @@ const hasMore = ref(true)
 const pageSize = 20
 let page = 0
 let requestId = 0
+let disposed = false
+const deleting = ref(false)
 
 // 获取菜谱列表
 const getRecipeList = async (loadMore = false) => {
+  if (disposed) return
   if (loadMore && (loading.value || !hasMore.value)) return
 
   if (!loadMore) {
@@ -142,12 +148,50 @@ const loadMoreRecipes = () => {
   if (!loadError.value) getRecipeList(true)
 }
 
+// 删除菜谱
+const deleteRecipe = async (id: number) => {
+  if (deleting.value || disposed) return
+  deleting.value = true
+  const eventChannel = pageProxy?.getOpenerEventChannel?.()
+  try {
+    const { confirm } = await uni.showModal({
+      title: '删除菜谱',
+      content: '确认删除该菜谱吗？删除后无法恢复。',
+      confirmText: '确认',
+      cancelText: '取消'
+    })
+    if (!confirm || disposed) return
+
+    await deleteRecipeApi(id)
+    // 通知来源页，返回厨房时重新加载菜单及购物车数据。
+    eventChannel?.emit('recipeDeleted')
+    if (disposed) return
+    uni.showToast({ title: '删除成功', icon: 'success' })
+    recipeScrollTop.value = lastScrollTop
+    await nextTick()
+    recipeScrollTop.value = 0
+    lastScrollTop = 0
+    await getRecipeList()
+  } catch (error) {
+    console.error('删除菜谱失败', error)
+    if (disposed) return
+    const failure = error as { msg?: string; statusCode?: number }
+    // 业务及网络错误已由请求封装提示，补充 HTTP 错误提示。
+    if (failure?.statusCode && failure.statusCode !== 401) {
+      uni.showToast({ title: failure.msg || '删除失败，请稍后重试', icon: 'none' })
+    }
+  } finally {
+    deleting.value = false
+  }
+}
+
 onLoad(() => {
   getRecipeCategoryList()
   getRecipeList()
 })
 
 onUnload(() => {
+  disposed = true
   requestId += 1
 })
 </script>
@@ -225,6 +269,9 @@ onUnload(() => {
 
       .recipe-content {
         flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         min-width: 0;
         padding: 0 20rpx;
         border-bottom: 2rpx solid $line;
@@ -236,11 +283,25 @@ onUnload(() => {
           margin-top: 24rpx;
           font-size: 32rpx;
         }
-      }
-      .arrow {
-        display: flex;
-        align-items: center;
-        color: $textLight;
+        .btn-bar {
+          display: flex;
+          justify-content: end;
+          margin-bottom: 12rpx;
+          .btn-item {
+            padding: 2rpx 14rpx 4rpx 14rpx;
+          }
+          .btn-delete {
+            color: $danger;
+            border: 2rpx solid $danger;
+            border-radius: 30rpx;
+          }
+          .btn-edit {
+            margin-left: 20rpx;
+            color: $theme;
+            border: 2rpx solid $theme;
+            border-radius: 30rpx;
+          }
+        }
       }
     }
   }

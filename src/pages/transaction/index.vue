@@ -13,14 +13,11 @@
 
 <script setup lang="ts">
 // api
-// import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
 // ts
-// import type { RecipeCategoryItem } from '@/api/modules/kitchen/category/types'
 
 // 页面加载时获取分类列表
 onLoad(() => {
-  // getRecipeCategoryList()
-  // getRecipeList()
+  //
 })
 </script>
 

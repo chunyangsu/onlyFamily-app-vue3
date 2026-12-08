@@ -52,3 +52,11 @@ export interface RecipeForm {
   makeProcess: string // 制作过程
   price: string // 价格
 }
+
+/**
+ * 删除菜谱
+ */
+export interface DeleteRecipeResponse {
+  id: number
+  name: string
+}

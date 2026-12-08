@@ -1,5 +1,5 @@
 import request from '@/api/service'
-import type { RecipeQuery, RecipeItem, FoodMenuQuery, FoodMenuItem, RecipeForm } from '@/api/modules/kitchen/recipe/types'
+import type { RecipeQuery, RecipeItem, FoodMenuQuery, FoodMenuItem, RecipeForm, DeleteRecipeResponse } from '@/api/modules/kitchen/recipe/types'
 
 /**
  * 获取菜谱列表
@@ -35,5 +35,17 @@ export function createRecipeApi(data: RecipeForm) {
     url: '/api/recipe/create',
     method: 'POST',
     data: data
+  })
+}
+
+/**
+ * 删除菜谱
+ *
+ * @param data
+ */
+export function deleteRecipeApi(id: number): Promise<DeleteRecipeResponse> {
+  return request<DeleteRecipeResponse>({
+    url: '/api/recipe/delete/' + id,
+    method: 'DELETE'
   })
 }

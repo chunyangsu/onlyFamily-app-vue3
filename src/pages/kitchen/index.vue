@@ -128,7 +128,13 @@ import { decimal } from '@/utils/decimal'
 // 跳转"家庭菜谱"页面
 const goToFamilyRecipe = () => {
   uni.navigateTo({
-    url: '/views/kitchen/familyRecipe/index'
+    url: '/views/kitchen/familyRecipe/index',
+    events: {
+      recipeDeleted: () => {
+        menuReloadPending = true
+        reloadMenuIfNeeded()
+      }
+    }
   })
 }
 // 跳转"我的收藏"页面
@@ -261,7 +267,7 @@ let animationTimer: ReturnType<typeof setTimeout> | undefined
 let pageReady = false
 let pageVisible = false
 let disposed = false
-// 添加成功后等待页面重新显示，再刷新列表
+// 添加或删除成功后等待页面重新显示，再刷新列表
 let menuReloadPending = false
 
 // 清除定位状态，恢复滚动高亮联动
@@ -559,7 +565,7 @@ onLoad(() => {
   void loadMenu()
 })
 
-// 普通返回只恢复布局；添加成功返回时刷新一次
+// 普通返回只恢复布局；添加或删除成功返回时刷新一次
 onShow(() => {
   pageVisible = true
   reloadMenuIfNeeded()
