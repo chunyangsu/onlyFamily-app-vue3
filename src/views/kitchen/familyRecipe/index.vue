@@ -25,7 +25,7 @@
       <view v-for="item in recipeList" :key="item.id" class="recipe-item">
         <!-- 主图 -->
         <view class="recipe-img">
-          <SuImage :src="item.mainImageUrl" />
+          <SuImage :src="item.mainImageUrl" enable-preview />
         </view>
         <!-- 详情信息 -->
         <view class="recipe-content">

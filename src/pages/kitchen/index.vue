@@ -73,7 +73,7 @@
                   <view v-for="val in item.dishList" :key="val.id" class="dish-item">
                     <!-- 主图 -->
                     <view class="dish-img">
-                      <SuImage :src="val.mainImageUrl" />
+                      <SuImage :src="val.mainImageUrl" enable-preview />
                     </view>
                     <!-- 详情信息 -->
                     <view class="dish-content">

@@ -7,7 +7,7 @@
           <view class="order-list">
             <view v-for="(item, index) in orderList" :key="index" class="order-item">
               <view class="order-img">
-                <SuImage :src="item.mainImageUrl" />
+                <SuImage :src="item.mainImageUrl" enable-preview />
               </view>
               <view class="order-content">
                 <view class="order-name">{{ item.name }}</view>

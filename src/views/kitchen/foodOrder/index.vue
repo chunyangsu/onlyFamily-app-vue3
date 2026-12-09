@@ -20,7 +20,7 @@
         <view class="dish-list">
           <view v-for="(val, index) in item.dishArr" :key="index" class="dish-item">
             <view class="dish-img">
-              <SuImage :src="val.mainImageUrl" />
+              <SuImage :src="val.mainImageUrl" enable-preview />
             </view>
             <view class="dish-content">
               <view class="dish-name">{{ val.name }}</view>

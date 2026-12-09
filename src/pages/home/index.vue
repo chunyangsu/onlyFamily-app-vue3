@@ -37,7 +37,7 @@
           <view v-if="recipeList.length > 0" class="food-menu-main">
             <view class="left-img">
               <view v-for="item in recipeList" :key="item.id" class="food-img-item">
-                <SuImage :src="item.mainImageUrl" />
+                <SuImage :src="item.mainImageUrl" enable-preview />
               </view>
             </view>
             <view class="right-content">

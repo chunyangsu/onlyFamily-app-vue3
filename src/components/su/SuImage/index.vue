@@ -1,5 +1,8 @@
 <template>
-  <view class="su-image">
+  <view v-if="props.enablePreview" class="su-image" @click.stop>
+    <wd-img :width="props.width" :height="props.height" :src="localSrc" :preview-src="props.previewSrc" enable-preview />
+  </view>
+  <view v-else class="su-image">
     <wd-img :width="props.width" :height="props.height" :src="localSrc" />
   </view>
 </template>
@@ -19,6 +22,8 @@ export default {
 interface Props {
   id?: number // 获取图片的数据id
   src?: string // 图片地址
+  enablePreview?: boolean // 是否支持点击预览
+  previewSrc?: string // 预览原图地址，未传则使用当前图片地址
   name?: string // 图片名称
   type?: string // 类型
   width?: string // 宽度
@@ -31,6 +36,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   id: 0,
   src: '',
+  enablePreview: false,
+  previewSrc: '',
   name: '',
   type: '',
   width: '100%',
@@ -40,28 +47,27 @@ const props = withDefaults(defineProps<Props>(), {
   source: 'oss'
 })
 
-const localSrc = ref('')
-
 // 获取本地图片地址
 const getImageUrl = (name: string) => {
   const src = `/static/images/${name}`
   return src
 }
 
-watchEffect(() => {
+const localSrc = computed(() => {
   if (props.src !== '') {
     // 指定地址
-    localSrc.value = props.src
-  } else if (props.name !== '') {
+    return props.src
+  }
+  if (props.name !== '') {
     // 图片名称
     if (props.source === 'oss') {
       // 阿里云OSS
-      localSrc.value = 'https://only-family-static.oss-cn-shanghai.aliyuncs.com/' + props.name
-    } else {
-      // 本地
-      localSrc.value = getImageUrl(props.name)
+      return 'https://only-family-static.oss-cn-shanghai.aliyuncs.com/' + props.name
     }
+    // 本地
+    return getImageUrl(props.name)
   }
+  return ''
 })
 </script>
 
