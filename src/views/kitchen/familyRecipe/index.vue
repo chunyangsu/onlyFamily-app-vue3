@@ -30,7 +30,7 @@
         <!-- 详情信息 -->
         <view class="recipe-content">
           <view class="recipe-name">{{ item.name }}</view>
-          <view class="btn-bar">
+          <view v-if="item.createId === userStore.userInfo.id" class="btn-bar">
             <view class="btn-delete btn-item" @click="deleteRecipe(item.id)">删除</view>
             <view class="btn-edit btn-item" @click="goToRecipeManage(item.id)">编辑</view>
           </view>
@@ -46,6 +46,7 @@
 
 <script setup lang="ts">
 // 全局属性
+import { useUserStore } from '@/stores/useUserStore'
 // api
 import { getRecipeCategoryListApi } from '@/api/modules/kitchen/category'
 import { getRecipeListApi, deleteRecipeApi } from '@/api/modules/kitchen/recipe'
@@ -54,6 +55,8 @@ import type { RecipeItem } from '@/api/modules/kitchen/recipe/types'
 // utils
 
 const pageProxy = getCurrentInstance()?.proxy as { getOpenerEventChannel?: () => UniApp.EventChannel } | null | undefined
+const userStore = useUserStore()
+const isMyRecipe = ref(false)
 
 const searchQuery = ref({
   name: ''
@@ -119,7 +122,7 @@ const getRecipeList = async (loadMore = false) => {
   loading.value = true
   loadError.value = false
   const query = {
-    createId: 0,
+    createId: isMyRecipe.value ? userStore.userInfo.id : 0,
     name: '', // 名称
     categoryIds: activedCategory.value > 0 ? activedCategory.value.toString() : '', // 所属分类
     page: nextPage,
@@ -229,7 +232,9 @@ const deleteRecipe = async (id: number) => {
   }
 }
 
-onLoad(() => {
+onLoad((options) => {
+  isMyRecipe.value = options?.source === 'myRecipe'
+  uni.setNavigationBarTitle({ title: isMyRecipe.value ? '我的菜谱' : '家庭菜谱' })
   getRecipeCategoryList()
   getRecipeList()
 })

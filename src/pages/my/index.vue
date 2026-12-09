@@ -277,10 +277,10 @@ const goToMyFamily = () => {
   })
 }
 
-// 跳转"我的菜谱"页面
+// 跳转"我的菜谱"页面，复用家庭菜谱列表。
 const goToMyRecipe = () => {
   uni.navigateTo({
-    url: '/views/my/myRecipe/index'
+    url: '/views/kitchen/familyRecipe/index?source=myRecipe'
   })
 }
 // 跳转"我的订单"页面

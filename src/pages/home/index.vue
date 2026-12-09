@@ -196,7 +196,7 @@ onPullDownRefresh(async () => {
 <style lang="scss" scoped>
 .home {
   padding: 0 24rpx;
-
+  padding-bottom: 24rpx;
   .card-item {
     margin-top: 24rpx;
   }

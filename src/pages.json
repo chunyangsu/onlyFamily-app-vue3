@@ -109,12 +109,6 @@
       }
     },
     {
-      "path": "views/my/myRecipe/index",
-      "style": {
-        "navigationBarTitleText": "我的菜谱"
-      }
-    },
-    {
       "path": "views/my/myFoodOrder/index",
       "style": {
         "navigationBarTitleText": "我的订单"

@@ -17,6 +17,7 @@ export interface RecipeItem {
   categoryName: string // 分类名称
   introduction: string // 介绍
   makeProcess: string // 制作过程
+  createId: number // 创建人id
 }
 
 // 菜单查询参数
